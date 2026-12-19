@@ -112,6 +112,6 @@
     // "skipDefaultLibCheck": true,                      /* Skip type checking .d.ts files that are included with TypeScript. */
     "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
   },
-  "include": ["apps/*/src/**/*", "packages/*/src/**/*", "packages/*/vite.config.ts", "scripts/pack.ts", "vite.config.ts"],
+  "include": ["apps/*/src/**/*", "packages/*/src/**/*", "packages/*/types/**/*", "packages/*/vite.config.ts", "scripts/pack.ts", "vite.config.ts"],
   "exclude": ["**/node_modules", "**/dist/**/*", "**/umd/**/*", "submodules"]
 }

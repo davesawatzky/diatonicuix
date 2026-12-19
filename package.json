@@ -47,7 +47,7 @@
         "security:check": "pnpm audit --production --audit-level high",
         "format": "vp fmt \"**/*.{js,mjs,ts,mts,cts,cjs}\"",
         "format:check": "vp fmt --check \"**/*.{js,mjs,ts,mts,cts,cjs}\"",
-        "lint": "vp lint --max-warnings 267",
+        "lint": "vp lint --max-warnings 66",
         "lint:fix": "vp lint --fix"
     },
     "devDependencies": {

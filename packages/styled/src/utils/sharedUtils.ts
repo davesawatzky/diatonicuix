@@ -1,4 +1,4 @@
-import { getKeyValue, isArray, isNotEmpty, isNumber, isObject, isString, matchRegex, toKebabCase } from '@diatonicuix/utils/object';
+import { getKeyValue, isNotEmpty, isNumber, isObject, isString, matchRegex, toKebabCase } from '@diatonicuix/utils/object';
 
 export const EXPR_REGEX = /{([^}]*)}/g; // Exp: '{a}', '{a.b}', '{a.b.c}' etc.
 export const CALC_REGEX = /(\d+\s+[\+\-\*\/]\s+\d+)/g;
@@ -8,15 +8,15 @@ export function toTokenKey(str: string): string {
     return isString(str) ? str.replace(/[A-Z]/g, (c: string, i: number) => (i === 0 ? c : '.' + c.toLowerCase())).toLowerCase() : str;
 }
 
-export function merge(value1: any, value2: any): void {
-    if (isArray(value1)) {
-        value1.push(...(value2 || []));
+export function merge(value1: unknown, value2: unknown): void {
+    if (Array.isArray(value1)) {
+        value1.push(...((value2 || []) as Iterable<unknown>));
     } else if (isObject(value1)) {
         Object.assign(value1, value2);
     }
 }
 
-export function toValue(value: any): any {
+export function toValue(value: unknown): any {
     // Check for Figma ($value-$type)
     return isObject(value) && Object.hasOwn(value, '$value') && Object.hasOwn(value, '$type') ? Reflect.get(value, '$value') : value;
 }
@@ -53,7 +53,8 @@ export function hasOddBraces(str: string = ''): boolean {
     return (openBraces + closeBraces) % 2 !== 0;
 }
 
-export function getVariableValue(value: any, variable: string = '', prefix: string = '', excludedKeyRegexes: RegExp[] = [], fallback?: string): string | undefined {
+export function getVariableValue(value: unknown, variable?: string, prefix?: string, excludedKeyRegexes?: RegExp[], fallback?: string): string | undefined;
+export function getVariableValue(value: unknown, variable: string = '', prefix: string = '', excludedKeyRegexes: RegExp[] = [], fallback?: string): unknown {
     if (isString(value)) {
         const val = value.trim();
 
@@ -78,7 +79,7 @@ export function getVariableValue(value: any, variable: string = '', prefix: stri
     return undefined;
 }
 
-export function getComputedValue(obj = {}, value: any): any {
+export function getComputedValue(obj = {}, value: unknown): any {
     if (isString(value)) {
         const val = value.trim();
 

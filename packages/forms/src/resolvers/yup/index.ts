@@ -1,25 +1,28 @@
 import { toValues } from '@diatonicuix/forms/utils';
 import { isNotEmpty } from '@diatonicuix/utils';
 import type { AnyObjectSchema, ValidateOptions, ValidationError } from 'yup';
-import type { ResolverOptions, ResolverResult } from '..';
+import type { ResolverInput, ResolverOptions, ResolverResult } from '..';
 
 export const yupResolver =
-    <T>(schema: AnyObjectSchema, schemaOptions?: ValidateOptions<any>, resolverOptions?: ResolverOptions) =>
-    async ({ values, name }: any): Promise<ResolverResult<T>> => {
+    <T>(schema: AnyObjectSchema, schemaOptions?: ValidateOptions<unknown>, resolverOptions?: ResolverOptions) =>
+    async (input: unknown): Promise<ResolverResult<T>> => {
+        const { values, name } = input as ResolverInput;
         const { sync = false, raw = false } = resolverOptions || {};
 
         try {
-            const result = await schema[sync ? 'validateSync' : 'validate'](values, { abortEarly: false, ...schemaOptions });
+            const result: unknown = await schema[sync ? 'validateSync' : 'validate'](values, { abortEarly: false, ...schemaOptions });
 
             return {
                 values: toValues(raw ? values : result, name),
                 errors: {}
             };
-        } catch (e: any) {
-            if (e?.inner) {
+        } catch (e) {
+            const inner = (e as Partial<ValidationError> | null)?.inner;
+
+            if (inner) {
                 return {
                     values: toValues(raw ? values : undefined, name),
-                    errors: e.inner.reduce((acc: Record<string, any[]>, error: ValidationError) => {
+                    errors: inner.reduce<Record<string, ValidationError[]>>((acc, error) => {
                         const pathKey = isNotEmpty(error.path) ? error.path : name;
 
                         if (pathKey) {

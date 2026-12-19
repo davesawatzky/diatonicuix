@@ -1,16 +1,15 @@
 import type { ComponentInstance, Options } from '../core/type';
 
-// @todo - replace any with UIElement
-export interface ListboxRefs {
-    element?: any; //UIElement;
-    list?: any; //UIElement;
-    firstHiddenFocusable?: any; //UIElement;
-    lastHiddenFocusable?: any; //UIElement;
+export interface ListboxRefs<TRef = any> {
+    element?: TRef;
+    list?: TRef;
+    firstHiddenFocusable?: TRef;
+    lastHiddenFocusable?: TRef;
 }
 
-export interface ListboxProps {
+export interface ListboxProps<TOption = any> {
     id?: string;
-    options?: any[];
+    options?: TOption[];
     optionKey?: string;
     optionLabel?: string;
     optionValue?: string;
@@ -27,27 +26,29 @@ export interface ListboxProps {
     focusOnHover?: boolean;
 }
 
-export interface ListboxState {
-    value?: any;
+type Selection<TValue> = TValue | TValue[] | null | undefined;
+
+export interface ListboxState<TValue = any> {
+    value?: Selection<TValue>;
     focused?: boolean;
     focusedOptionIndex?: number;
 }
 
-export interface ListboxEmits {
-    valueChange?: (value: any) => void;
+export interface ListboxEmits<TValue = any> {
+    valueChange?: (value: Selection<TValue>) => void;
     focusedChange?: (focused: boolean) => void;
     focusedOptionIndexChange?: (index: number) => void;
 }
 
-export interface ListboxExpose {
-    getOptions?: () => any[];
+export interface ListboxExpose<TOption = any, TValue = any> {
+    getOptions?: () => TOption[];
     getOptionId?: (index: number) => string;
-    getOptionLabel?: (option: any) => string | null;
-    getOptionValue?: (option: any) => any;
-    isOptionDisabled?: (option: any) => boolean;
-    isOptionGroup?: (option: any) => boolean;
-    getOptionGroupLabel?: (optionGroup: any) => string | null;
-    getOptionGroupChildren?: (optionGroup: any) => any[] | null;
+    getOptionLabel?: (option: TOption) => string | null;
+    getOptionValue?: (option: TOption) => TValue | null | undefined;
+    isOptionDisabled?: (option: TOption) => boolean;
+    isOptionGroup?: (option: TOption) => boolean;
+    getOptionGroupLabel?: (optionGroup: TOption) => string | null;
+    getOptionGroupChildren?: (optionGroup: TOption) => TOption[] | null;
     getFocusedOptionId?: () => string | null;
     getAriaSetSize?: () => number;
     getAriaPosInset?: (index: number) => number;
@@ -57,24 +58,24 @@ export interface ListboxExpose {
     onListFocus?: () => void;
     onListBlur?: (event: FocusEvent) => void;
     onListKeyDown?: (event: KeyboardEvent) => void;
-    onOptionSelect?: (event: MouseEvent | KeyboardEvent, option: any, index?: number) => void;
+    onOptionSelect?: (event: MouseEvent | KeyboardEvent, option: TOption, index?: number) => void;
     onOptionMouseDown?: (event: MouseEvent, index: number) => void;
     onOptionMouseMove?: (event: MouseEvent, index: number) => void;
     onOptionTouchEnd?: (event: TouchEvent, index: number) => void;
     onFilterChange?: (event: Event) => void;
     onFilterBlur?: (event: FocusEvent) => void;
     onFilterKeyDown?: (event: KeyboardEvent) => void;
-    isOptionMatched?: (option: any, searchValue: string) => boolean;
-    isValidOption?: (option: any) => boolean;
-    isValidSelectedOption?: (option: any) => boolean;
-    isSelected?: (option: any) => boolean;
+    isOptionMatched?: (option: TOption, searchValue: string) => boolean;
+    isValidOption?: (option: TOption) => boolean;
+    isValidSelectedOption?: (option: TOption) => boolean;
+    isSelected?: (option: TOption) => boolean;
     changeFocusedOptionIndex?: (event: MouseEvent | KeyboardEvent, index: number) => void;
     scrollInView?: (index: number) => void;
-    updateModel?: (event: MouseEvent | KeyboardEvent, value: any) => void;
+    updateModel?: (event: MouseEvent | KeyboardEvent, value: Selection<TValue>) => void;
     equalityKey?: () => string | undefined;
     hasValue?: () => boolean;
 }
 
-export type ListboxOptions = Options<ListboxRefs, ListboxProps, ListboxState, ListboxEmits>;
+export type ListboxOptions<TOption = any, TValue = any, TRef = any> = Options<ListboxRefs<TRef>, ListboxProps<TOption>, ListboxState<TValue>, ListboxEmits<TValue>>;
 
-export type ListboxInstance = ComponentInstance<ListboxRefs, ListboxProps, ListboxState, ListboxExpose>;
+export type ListboxInstance<TOption = any, TValue = any, TRef = any> = ComponentInstance<ListboxRefs<TRef>, ListboxProps<TOption>, ListboxState<TValue>, ListboxExpose<TOption, TValue>>;

@@ -1,3 +1,8 @@
+export interface ResolverInput {
+    values?: unknown;
+    name?: string;
+}
+
 export interface ResolverOptions {
     sync?: boolean;
     raw?: boolean;

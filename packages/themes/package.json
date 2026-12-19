@@ -51,7 +51,7 @@
         "build:dev:package": "pnpm run build:tokens && vp pack --watch",
         "build:postbuild": "node ./scripts/postbuild.mjs",
         "build:tokens": "node ./scripts/build-tokens.mjs",
-        "type:check": "tsc --noEmit",
+        "type:check": "tsc --noEmit -p ../../tsconfig.themes.json",
         "dev:link": "npm link"
     },
     "dependencies": {

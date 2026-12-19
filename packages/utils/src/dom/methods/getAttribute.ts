@@ -4,8 +4,10 @@ export default function getAttribute(element: Element, name: string): any {
     if (isElement(element)) {
         const value = element.getAttribute(name);
 
-        if (!isNaN(value as any)) {
-            return +(value as string);
+        const number = value === null ? 0 : +value;
+
+        if (!Number.isNaN(number)) {
+            return number;
         }
 
         if (value === 'true' || value === 'false') {

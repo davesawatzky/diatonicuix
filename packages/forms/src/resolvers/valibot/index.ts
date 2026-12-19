@@ -1,38 +1,37 @@
 import { toValues } from '@diatonicuix/forms/utils';
 import { isNotEmpty } from '@diatonicuix/utils';
-import { getDotPath, InferOutput, safeParse, safeParseAsync } from 'valibot';
-import type { ResolverOptions, ResolverResult } from '..';
+import { getDotPath, safeParse, safeParseAsync, type BaseIssue, type BaseSchema, type BaseSchemaAsync, type Config } from 'valibot';
+import type { ResolverInput, ResolverOptions, ResolverResult } from '..';
+
+type Issue = BaseIssue<unknown>;
 
 export const valibotResolver =
-    <T>(schema: any, schemaOptions?: any, resolverOptions?: ResolverOptions) =>
-    async ({ values, name }: any): Promise<ResolverResult<T>> => {
+    <T>(schema: unknown, schemaOptions?: unknown, resolverOptions?: ResolverOptions) =>
+    async (input: unknown): Promise<ResolverResult<T>> => {
+        const { values, name } = input as ResolverInput;
         const { sync = false, raw = false } = resolverOptions || {};
+        const config = { abortPipeEarly: false, ...(schemaOptions as Config<Issue>) };
+        const result = sync ? safeParse(schema as BaseSchema<unknown, unknown, Issue>, values, config) : await safeParseAsync(schema as BaseSchemaAsync<unknown, unknown, Issue>, values, config);
 
-        try {
-            const result: InferOutput<any> | Promise<InferOutput<any>> = sync ? safeParse(schema, values, { abortPipeEarly: false, ...schemaOptions }) : await safeParseAsync(schema, values, { abortPipeEarly: false, ...schemaOptions });
-
-            if (result.success) {
-                return {
-                    values: toValues(raw ? values : result.output, name),
-                    errors: {}
-                };
-            } else {
-                return {
-                    values: toValues(raw ? values : undefined, name),
-                    errors: result.issues?.reduce((acc: Record<string, any[]>, error: any) => {
-                        const path = getDotPath(error);
-                        const pathKey = isNotEmpty(path) ? path : name;
-
-                        if (pathKey) {
-                            acc[pathKey] ||= [];
-                            acc[pathKey].push(error);
-                        }
-
-                        return acc;
-                    }, {})
-                };
-            }
-        } catch (e: any) {
-            throw e;
+        if (result.success) {
+            return {
+                values: toValues(raw ? values : result.output, name),
+                errors: {}
+            };
         }
+
+        return {
+            values: toValues(raw ? values : undefined, name),
+            errors: result.issues?.reduce<Record<string, Issue[]>>((acc, error) => {
+                const path = getDotPath(error);
+                const pathKey = isNotEmpty(path) ? path : name;
+
+                if (pathKey) {
+                    acc[pathKey] ||= [];
+                    acc[pathKey].push(error);
+                }
+
+                return acc;
+            }, {})
+        };
     };

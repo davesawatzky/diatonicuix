@@ -7,7 +7,7 @@ export function defineComponent<TRefs, TProps, TState, TEmits, TExpose>(name: st
     logger.clearCache();
 
     return (options: Options<TRefs, TProps, TState, TEmits> = {}): ComponentInstance<TRefs, TProps, TState, TExpose> => {
-        const instance: ComponentInstance<TRefs, TProps, TState, any> = {
+        const instance = {
             name: name || 'UnknownComponent',
             $refs: options.refs,
             $props: options.props,
@@ -20,35 +20,33 @@ export function defineComponent<TRefs, TProps, TState, TEmits, TExpose>(name: st
                     emits: options.emits
                 });
 
-                if (refs) mergeAssign(instance.$refs, refs);
-                if (props) mergeAssign(instance.$props, props);
-                if (state) mergeAssign(instance.$state, state);
+                if (refs) mergeAssign(instance.$refs!, refs);
+                if (props) mergeAssign(instance.$props!, props);
+                if (state) mergeAssign(instance.$state!, state);
             }
         };
 
         setup({
             defineRefs: (refs) => {
-                mergeAssign(instance.$refs, refs, options.refs);
+                const targetRefs = mergeAssign(instance.$refs!, refs, options.refs);
 
-                return new Proxy(instance.$refs, {
+                return new Proxy(targetRefs, {
                     get(target, prop: string) {
                         const value = target[prop as keyof typeof target];
 
                         return value ? toElement(value) : undefined;
                     }
-                });
+                }) as TRefs & typeof refs;
             },
             defineProps: (props) => {
-                mergeAssign(instance.$props, props, options.props);
-
-                return instance.$props;
+                return mergeAssign(instance.$props!, props, options.props) as TProps & typeof props;
             },
             defineState: (state) => {
                 if (state) {
-                    mergeAssign(instance.$state, state, options.state);
+                    mergeAssign(instance.$state!, state, options.state);
                 }
 
-                return instance.$state;
+                return instance.$state as TState & typeof state;
             },
             defineExpose: (expose) => {
                 if (expose) {
@@ -57,9 +55,10 @@ export function defineComponent<TRefs, TProps, TState, TEmits, TExpose>(name: st
 
                 return instance as ComponentInstance<TRefs, TProps, TState, TExpose & typeof expose>;
             },
-            defineEmits: (emits) => {
-                return (event, ...args: any[]) => {
-                    const handler = (options.emits as any)?.[toCamelCase(event as string)] as any; // @todo - update type
+            defineEmits: (_emits) => {
+                return (event, ...args: unknown[]) => {
+                    const handlers = options.emits as Record<string, ((...args: unknown[]) => void) | undefined> | undefined;
+                    const handler = handlers?.[toCamelCase(event)];
 
                     if (handler) handler(...args);
                 };
@@ -68,7 +67,7 @@ export function defineComponent<TRefs, TProps, TState, TEmits, TExpose>(name: st
                 const definedLogs = resolve(logs) ?? {};
 
                 Object.keys(definedLogs).forEach((key) => {
-                    const logMethod = (logger as any)[key];
+                    const logMethod = logger[key] as ((...items: LoggerItems) => void) | undefined;
 
                     if (logMethod && definedLogs[key as keyof typeof definedLogs]) {
                         logMethod(...(definedLogs[key as keyof typeof definedLogs] as LoggerItems));
@@ -79,6 +78,6 @@ export function defineComponent<TRefs, TProps, TState, TEmits, TExpose>(name: st
             }
         });
 
-        return instance;
+        return instance as ComponentInstance<TRefs, TProps, TState, TExpose>;
     };
 }

@@ -73,6 +73,7 @@ const findInNamespaces = (doc, module, name) => {
 async function run() {
     const app = await TypeDoc.Application.bootstrapWithPlugins({
         name: 'DiatonicUIX-Themes',
+        tsconfig: '../../tsconfig.themes.json',
         entryPoints: ['types'],
         entryPointStrategy: 'expand',
         hideGenerator: true,

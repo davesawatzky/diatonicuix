@@ -1,37 +1,33 @@
 import { toValues } from '@diatonicuix/forms/utils';
 import { isNotEmpty } from '@diatonicuix/utils';
-import type { Struct } from 'superstruct';
-import type { ResolverOptions, ResolverResult } from '..';
+import type { Failure, Struct } from 'superstruct';
+import type { ResolverInput, ResolverOptions, ResolverResult } from '..';
 
 export const superStructResolver =
-    <T>(schema: Struct<T>, schemaOptions?: any, resolverOptions?: ResolverOptions) =>
-    async ({ values, name }: any): Promise<ResolverResult<T>> => {
+    <T>(schema: Struct<T>, schemaOptions?: unknown, resolverOptions?: ResolverOptions) =>
+    async (input: unknown): Promise<ResolverResult<T>> => {
+        const { values, name } = input as ResolverInput;
         const { raw = false } = resolverOptions || {};
+        const [errors, data] = schema.validate(values, schemaOptions as Parameters<Struct<T>['validate']>[1]);
 
-        try {
-            const [errors, data] = schema.validate(values, schemaOptions);
-
-            if (errors) {
-                return {
-                    values: toValues(undefined, name),
-                    errors: errors.failures().reduce((acc: Record<string, any[]>, error: any) => {
-                        const pathKey = isNotEmpty(error.path) ? error.path.join('.') : name;
-
-                        if (pathKey) {
-                            acc[pathKey] ||= [];
-                            acc[pathKey].push(error);
-                        }
-
-                        return acc;
-                    }, {})
-                };
-            }
-
+        if (errors) {
             return {
-                values: toValues(raw ? values : data, name),
-                errors: {}
+                values: toValues(undefined, name),
+                errors: errors.failures().reduce<Record<string, Failure[]>>((acc, error) => {
+                    const pathKey = isNotEmpty(error.path) ? error.path.join('.') : name;
+
+                    if (pathKey) {
+                        acc[pathKey] ||= [];
+                        acc[pathKey].push(error);
+                    }
+
+                    return acc;
+                }, {})
             };
-        } catch (e: any) {
-            throw e;
         }
+
+        return {
+            values: toValues(raw ? values : data, name),
+            errors: {}
+        };
     };

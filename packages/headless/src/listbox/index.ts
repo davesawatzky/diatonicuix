@@ -1,9 +1,19 @@
 import { equals, findLastIndex, findSingle, focus, getFirstFocusableElement, isElement, isNotEmpty, isPrintableCharacter, isString, resolveFieldData } from '@diatonicuix/utils';
 import { defineComponent } from '../core';
+import type { UIElement } from '../core/type';
 import { nextFrame } from '../utils';
-import type { ListboxEmits, ListboxExpose, ListboxProps, ListboxRefs, ListboxState } from './type';
+import type { ListboxEmits, ListboxExpose, ListboxInstance, ListboxOptions, ListboxProps, ListboxRefs, ListboxState } from './type';
 
-export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxState, ListboxEmits, ListboxExpose>('Listbox', ({ defineRefs, defineProps, defineState, defineEmits, defineExpose, defineLogs }) => {
+export type { ListboxInstance, ListboxOptions } from './type';
+
+interface CreateListbox {
+    (options?: ListboxOptions): ListboxInstance;
+    <TOption, TValue, TRef = UIElement>(options?: ListboxOptions<TOption, TValue, TRef>): ListboxInstance<TOption, TValue, TRef>;
+    // Keep the legacy signature for Parameters and ReturnType as well as direct calls.
+    (options?: ListboxOptions): ListboxInstance;
+}
+
+export const createListbox: CreateListbox = defineComponent<ListboxRefs, ListboxProps, ListboxState, ListboxEmits, ListboxExpose>('Listbox', ({ defineRefs, defineProps, defineState, defineEmits, defineExpose, defineLogs }) => {
     const $emit = defineEmits(['value-change', 'focused-change', 'focused-option-index-change']);
 
     const $refs = defineRefs<ListboxRefs>({
@@ -43,7 +53,7 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
     let searchTimeout: NodeJS.Timeout | null = null;
     let searchValue: string = '';
 
-    const getOptions = () => {
+    const getOptions = (): unknown[] => {
         return $props.options || [];
     };
 
@@ -51,27 +61,29 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         return `${$props.id}_${index}`;
     };
 
-    const getOptionLabel = (option: any) => {
+    const getOptionLabel = (option: unknown): string | null => {
         return $props.optionLabel ? resolveFieldData(option, $props.optionLabel) : isString(option) ? option : null;
     };
 
-    const getOptionValue = (option: any) => {
+    const getOptionValue = (option: unknown): unknown => {
         return $props.optionValue ? resolveFieldData(option, $props.optionValue) : option;
     };
 
-    const isOptionDisabled = (option: any) => {
+    const isOptionDisabled = (option: unknown): boolean => {
         return $props.optionDisabled ? resolveFieldData(option, $props.optionDisabled) : false;
     };
 
-    const isOptionGroup = (option: any) => {
-        return $props.optionGroupLabel && option.optionGroup && option.group;
+    const isOptionGroup = (option: unknown) => {
+        const groupOption = option as { optionGroup?: boolean; group?: boolean };
+
+        return $props.optionGroupLabel && groupOption.optionGroup && groupOption.group;
     };
 
-    const getOptionGroupLabel = (optionGroup: any) => {
+    const getOptionGroupLabel = (optionGroup: unknown): string | null => {
         return $props.optionGroupLabel ? resolveFieldData(optionGroup, $props.optionGroupLabel) : isString(optionGroup) ? optionGroup : null;
     };
 
-    const getOptionGroupChildren = (optionGroup: any) => {
+    const getOptionGroupChildren = (optionGroup: unknown): unknown[] | null => {
         return $props.optionGroupChildren ? resolveFieldData(optionGroup, $props.optionGroupChildren) : null;
     };
 
@@ -80,7 +92,7 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
     };
 
     const getAriaSetSize = () => {
-        return getOptions().filter((option: any) => !isOptionGroup(option)).length;
+        return getOptions().filter((option) => !isOptionGroup(option)).length;
     };
 
     const getAriaPosInset = (index: number) => {
@@ -107,7 +119,7 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         const relatedTarget = event.relatedTarget;
 
         if (relatedTarget === $refs.list) {
-            const firstFocusableEl = getFirstFocusableElement($refs.element as any, ':not([data-p-hidden-focusable="true"])');
+            const firstFocusableEl = getFirstFocusableElement($refs.element as HTMLElement, ':not([data-p-hidden-focusable="true"])');
 
             focus(firstFocusableEl as HTMLElement);
             $refs.firstHiddenFocusable.tabIndex = undefined;
@@ -206,12 +218,12 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         }
     };
 
-    const onOptionSelect = (event: MouseEvent | KeyboardEvent, option: any, index = -1) => {
+    const onOptionSelect = (event: MouseEvent | KeyboardEvent | null, option: unknown, index = -1) => {
         if ($props.disabled || isOptionDisabled(option)) {
             return;
         }
 
-        $props.selectionMode === 'multiple' ? onOptionSelectMultiple(event, option) : onOptionSelectSingle(event, option);
+        $props.selectionMode === 'multiple' ? onOptionSelectMultiple(event!, option) : onOptionSelectSingle(event, option);
         optionTouched = false;
         index !== -1 && $emit('focused-option-index-change', index);
     };
@@ -234,11 +246,11 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         optionTouched = true;
     };
 
-    const onOptionSelectSingle = (event: MouseEvent | KeyboardEvent, option: any) => {
+    const onOptionSelectSingle = (event: MouseEvent | KeyboardEvent | null, option: unknown) => {
         const selected = isSelected(option);
         const metaSelection = optionTouched ? false : $props.metaKeySelection;
         let valueChanged = false;
-        let value = null;
+        let value: unknown = null;
 
         if (metaSelection) {
             const metaKey = event && (event.metaKey || event.ctrlKey);
@@ -262,10 +274,10 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         }
     };
 
-    const onOptionSelectMultiple = (event: MouseEvent | KeyboardEvent, option: any) => {
+    const onOptionSelectMultiple = (event: MouseEvent | KeyboardEvent, option: unknown) => {
         const selected = isSelected(option);
         const metaSelection = optionTouched ? false : $props.metaKeySelection;
-        let value = null;
+        let value: unknown[];
 
         if (metaSelection) {
             const metaKey = event.metaKey || event.ctrlKey;
@@ -448,26 +460,26 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         startRangeIndex = $state.focusedOptionIndex!;
     };
 
-    const isOptionMatched = (option: any) => {
+    const isOptionMatched = (option: unknown) => {
         return isValidOption(option) && isString(getOptionLabel(option)) && getOptionLabel(option)?.toLocaleLowerCase($props.locale).startsWith(searchValue.toLocaleLowerCase($props.locale));
     };
 
-    const isValidOption = (option: any) => {
+    const isValidOption = (option: unknown) => {
         return isNotEmpty(option) && !(isOptionDisabled(option) || isOptionGroup(option));
     };
 
-    const isValidSelectedOption = (option: any) => {
+    const isValidSelectedOption = (option: unknown) => {
         return isValidOption(option) && isSelected(option);
     };
 
-    const isEquals = (value1: any, value2: any) => {
+    const isEquals = (value1: unknown, value2: unknown) => {
         return equals(value1, value2, equalityKey());
     };
 
-    const isSelected = (option: any) => {
+    const isSelected = (option: unknown) => {
         const optionValue = getOptionValue(option);
 
-        if ($props.selectionMode === 'multiple') return ($state.value || []).some((value: any) => isEquals(value, optionValue));
+        if ($props.selectionMode === 'multiple') return (($state.value || []) as unknown[]).some((value) => isEquals(value, optionValue));
         else return isEquals($state.value, optionValue);
     };
 
@@ -605,8 +617,8 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         }, 500);
     };
 
-    const removeOption = (option: any) => {
-        return $state.value.filter((val: any) => !isEquals(val, getOptionValue(option)));
+    const removeOption = (option: unknown) => {
+        return ($state.value as unknown[]).filter((val) => !isEquals(val, getOptionValue(option)));
     };
 
     const changeFocusedOptionIndex = (event: MouseEvent | KeyboardEvent, index: number = -1) => {
@@ -635,11 +647,11 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
             const focusedOptionIndex = findFirstFocusedOptionIndex();
 
             $emit('focused-option-index-change', focusedOptionIndex);
-            onOptionSelect(null as any, getOptions()[focusedOptionIndex!]);
+            onOptionSelect(null, getOptions()[focusedOptionIndex!]);
         }
     };
 
-    const updateModel = (event: Event, value: any) => {
+    const updateModel = (event: Event | null, value: unknown) => {
         $emit('value-change', value);
     };
 
@@ -657,7 +669,7 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         getOptionLabel,
         getOptionValue,
         isOptionDisabled,
-        isOptionGroup,
+        isOptionGroup: isOptionGroup as ListboxExpose['isOptionGroup'],
         getOptionGroupLabel,
         getOptionGroupChildren,
         getFocusedOptionId,
@@ -676,7 +688,7 @@ export const createListbox = defineComponent<ListboxRefs, ListboxProps, ListboxS
         onFilterChange,
         onFilterBlur,
         onFilterKeyDown,
-        isOptionMatched,
+        isOptionMatched: isOptionMatched as ListboxExpose['isOptionMatched'],
         isValidOption,
         isValidSelectedOption,
         isSelected,

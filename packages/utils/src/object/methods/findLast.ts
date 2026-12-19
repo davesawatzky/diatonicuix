@@ -5,11 +5,11 @@ import isNotEmpty from './isNotEmpty';
  * https://caniuse.com/mdn-javascript_builtins_array_findlast
  */
 export default function findLast<T = any>(arr: T[], callback: (value: T, index: number, array: T[]) => boolean): T | undefined {
-    let item;
+    let item: T | undefined;
 
     if (isNotEmpty(arr)) {
         try {
-            item = (arr as any).findLast(callback);
+            item = (arr as T[] & { findLast: T[]['find'] }).findLast(callback);
         } catch {
             item = [...arr].reverse().find(callback);
         }

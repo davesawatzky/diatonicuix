@@ -1,6 +1,6 @@
 import findIndexInList from './findIndexInList';
 
-export default function insertIntoOrderedArray<T>(item: T, index: number, arr: T[], sourceArr: any[]): void {
+export default function insertIntoOrderedArray<T>(item: T, index: number, arr: T[], sourceArr: unknown[]): void {
     if (arr.length > 0) {
         let injected = false;
 

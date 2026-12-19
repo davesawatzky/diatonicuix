@@ -3,7 +3,9 @@ export default function addStyle(element: HTMLElement, style: string | object): 
         if (typeof style === 'string') {
             element.style.cssText = style;
         } else {
-            Object.entries(style || {}).forEach(([key, value]: [string, string]) => ((element.style as any)[key] = value));
+            const declaration = element.style as CSSStyleDeclaration & Record<string, unknown>;
+
+            Object.entries(style || {}).forEach(([key, value]) => (declaration[key] = value));
         }
     }
 }

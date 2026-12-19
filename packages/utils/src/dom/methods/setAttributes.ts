@@ -1,11 +1,15 @@
 import isElement from './isElement';
 
-export default function setAttributes(element: HTMLElement, attributes: { [key: string]: any } = {}): void {
-    if (isElement(element)) {
-        const computedStyles = (rule: string, value: any): string[] => {
-            const styles = (element as any)?.$attrs?.[rule] ? [(element as any)?.$attrs?.[rule]] : [];
+type AttributedElement = HTMLElement & { $attrs?: Record<string, unknown> };
+type StyleRule = 'class' | 'style';
 
-            return [value].flat().reduce((cv, v) => {
+export default function setAttributes(element: HTMLElement, attributes: object = {}): void {
+    if (isElement(element)) {
+        const attributedElement: AttributedElement = element;
+        const computedStyles = (rule: StyleRule, value: unknown): unknown[] => {
+            const styles = attributedElement.$attrs?.[rule] ? [attributedElement.$attrs[rule]] : [];
+
+            return [value].flat().reduce<unknown[]>((cv, v) => {
                 if (v !== null && v !== undefined) {
                     const type = typeof v;
 
@@ -22,18 +26,20 @@ export default function setAttributes(element: HTMLElement, attributes: { [key: 
             }, styles);
         };
 
-        Object.entries(attributes).forEach(([key, value]) => {
+        const entries: [string, unknown][] = Object.entries(attributes);
+
+        entries.forEach(([key, value]) => {
             if (value !== undefined && value !== null) {
                 const matchedEvent = key.match(/^on(.+)/);
 
                 if (matchedEvent) {
-                    element.addEventListener(matchedEvent[1].toLowerCase(), value);
+                    element.addEventListener(matchedEvent[1].toLowerCase(), value as EventListenerOrEventListenerObject);
                 } else if (key === 'p-bind' || key === 'pBind') {
-                    setAttributes(element, value);
+                    setAttributes(element, value as object);
                 } else {
                     value = key === 'class' ? [...new Set(computedStyles('class', value))].join(' ').trim() : key === 'style' ? computedStyles('style', value).join(';').trim() : value;
-                    ((element as any).$attrs = (element as any).$attrs || {}) && ((element as any).$attrs[key] = value);
-                    element.setAttribute(key, value);
+                    (attributedElement.$attrs ||= {})[key] = value;
+                    element.setAttribute(key, value as string);
                 }
             }
         });

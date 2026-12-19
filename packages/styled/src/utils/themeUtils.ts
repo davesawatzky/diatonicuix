@@ -1,6 +1,70 @@
 import { isEmpty, isNotEmpty, isObject, matchRegex, minifyCSS, resolve } from '@diatonicuix/utils/object';
 import { dt, toVariables } from '../helpers/index';
+import type { toVariableOutput } from '../helpers/toVariables';
 import { CALC_REGEX, EXPR_REGEX, getRule, toTokenKey, VAR_REGEX } from './sharedUtils';
+
+interface LayerOptions {
+    name?: string | ((context: { name: string; type?: string }) => string);
+    order?: unknown;
+}
+
+interface ThemeOptions {
+    prefix?: string;
+    transform?: string;
+    darkModeSelector?: string | string[] | boolean;
+    cssLayer?: boolean | LayerOptions;
+}
+
+interface ThemeDefaults {
+    options: { darkModeSelector: string | string[] };
+    variable: { excludedKeyRegex: RegExp };
+}
+
+type ThemeSetters = { layerNames(name: string): void };
+type PresetSection = Record<string, unknown> & { colorScheme?: Record<string, unknown> };
+type PresetBranch = PresetSection & { extend?: PresetSection; css?: unknown };
+type ThemePreset = PresetBranch & { primitive?: unknown; semantic?: PresetSection; components?: Record<string, PresetBranch>; directives?: Record<string, PresetBranch> };
+
+interface StyleInput {
+    name?: string;
+    params?: unknown;
+    set?: ThemeSetters;
+    defaults: ThemeDefaults;
+}
+
+interface ThemeStyleInput extends StyleInput {
+    theme?: { preset?: ThemePreset; options?: ThemeOptions };
+    props?: object;
+}
+
+interface PresetStyleInput extends StyleInput {
+    preset?: PresetBranch;
+    options?: ThemeOptions;
+    selector?: string;
+}
+
+type ColorScheme = 'light' | 'dark' | 'none';
+type TokenValue = string | readonly unknown[];
+interface TokenPathMap {
+    name?: string;
+    binding?: TokenPathMap;
+    light?: TokenPathMap;
+    dark?: TokenPathMap;
+    none?: TokenPathMap;
+}
+type ComputedToken = { colorScheme: string; path: string; paths: TokenPathMap; value: TokenValue | undefined };
+interface TokenPath {
+    path: string;
+    value: TokenValue;
+    scheme: ColorScheme;
+    computed(colorScheme: string, tokenPathMap?: TokenPathMap, stack?: string[]): ComputedToken;
+    tokens: TokenMap;
+}
+interface TokenEntry {
+    paths: TokenPath[];
+    computed(colorScheme?: string, tokenPathMap?: TokenPathMap, stack?: string[]): ComputedToken | ComputedToken[];
+}
+type TokenMap = Record<string, TokenEntry>;
 
 export default {
     regex: {
@@ -35,35 +99,38 @@ export default {
                 }
             }
         },
-        resolve(value: any) {
+        resolve(input: unknown) {
+            const value = input as string | string[];
             const rules = Object.keys(this.rules)
                 .filter((k) => k !== 'custom')
-                .map((r) => (this.rules as any)[r]);
+                .map((r) => this.rules[r as keyof typeof this.rules]);
 
             return [value].flat().map((v) => rules.map((r) => r.resolve(v)).find((rr) => rr.matched) ?? this.rules.custom.resolve(v));
         }
     },
-    _toVariables(theme: any, options: any) {
-        return toVariables(theme, { prefix: options?.prefix });
+    _toVariables(theme: unknown, options: unknown) {
+        return toVariables(theme, { prefix: (options as ThemeOptions | undefined)?.prefix });
     },
-    getCommon({ name = '', theme = {}, params, set, defaults }: any) {
+    getCommon(input: unknown) {
+        const { name = '', theme = {}, set, defaults } = input as ThemeStyleInput;
         const { preset, options } = theme;
-        let primitive_css, primitive_tokens, semantic_css, semantic_tokens, global_css, global_tokens, style;
+        let primitive_css, semantic_css, semantic_tokens, global_css, global_tokens, style;
+        let primitive_tokens: any;
 
         // @todo - check if options is not empty
-        if (isNotEmpty(preset) && options.transform !== 'strict') {
-            const { primitive, semantic, extend } = preset;
+        if (isNotEmpty(preset) && options!.transform !== 'strict') {
+            const { primitive, semantic, extend } = preset!;
             const { colorScheme, ...sRest } = semantic || {};
             const { colorScheme: eColorScheme, ...eRest } = extend || {};
             const { dark, ...csRest } = colorScheme || {};
             const { dark: eDark, ...ecsRest } = eColorScheme || {};
-            const prim_var: any = isNotEmpty(primitive) ? this._toVariables({ primitive }, options) : {};
-            const sRest_var: any = isNotEmpty(sRest) ? this._toVariables({ semantic: sRest }, options) : {};
-            const csRest_var: any = isNotEmpty(csRest) ? this._toVariables({ light: csRest }, options) : {};
-            const csDark_var: any = isNotEmpty(dark) ? this._toVariables({ dark }, options) : {};
-            const eRest_var: any = isNotEmpty(eRest) ? this._toVariables({ semantic: eRest }, options) : {};
-            const ecsRest_var: any = isNotEmpty(ecsRest) ? this._toVariables({ light: ecsRest }, options) : {};
-            const ecsDark_var: any = isNotEmpty(eDark) ? this._toVariables({ dark: eDark }, options) : {};
+            const prim_var: Partial<toVariableOutput> = isNotEmpty(primitive) ? this._toVariables({ primitive }, options) : {};
+            const sRest_var: Partial<toVariableOutput> = isNotEmpty(sRest) ? this._toVariables({ semantic: sRest }, options) : {};
+            const csRest_var: Partial<toVariableOutput> = isNotEmpty(csRest) ? this._toVariables({ light: csRest }, options) : {};
+            const csDark_var: Partial<toVariableOutput> = isNotEmpty(dark) ? this._toVariables({ dark }, options) : {};
+            const eRest_var: Partial<toVariableOutput> = isNotEmpty(eRest) ? this._toVariables({ semantic: eRest }, options) : {};
+            const ecsRest_var: Partial<toVariableOutput> = isNotEmpty(ecsRest) ? this._toVariables({ light: ecsRest }, options) : {};
+            const ecsDark_var: Partial<toVariableOutput> = isNotEmpty(eDark) ? this._toVariables({ dark: eDark }, options) : {};
 
             const [prim_css, prim_tokens] = [prim_var.declarations ?? '', prim_var.tokens];
             const [sRest_css, sRest_tokens] = [sRest_var.declarations ?? '', sRest_var.tokens || []];
@@ -88,7 +155,7 @@ export default {
             global_css = `${global_light_css}${global_dark_css}`;
             global_tokens = [...new Set([...eRest_tokens, ...ecsRest_tokens, ...ecsDark_tokens])];
 
-            style = resolve(preset.css, { dt }) as string;
+            style = resolve(preset!.css, { dt }) as string;
         }
 
         return {
@@ -107,18 +174,19 @@ export default {
             style
         };
     },
-    getPreset({ name = '', preset = {}, options, params, set, defaults, selector }: any) {
+    getPreset(input: unknown) {
+        const { name = '', preset = {}, options, set, defaults, selector } = input as PresetStyleInput;
         let p_css, p_tokens, p_style;
 
-        if (isNotEmpty(preset) && options.transform !== 'strict') {
+        if (isNotEmpty(preset) && options!.transform !== 'strict') {
             const _name = name.replace('-directive', '');
             const { colorScheme, extend, css, ...vRest } = preset;
             const { colorScheme: eColorScheme, ...evRest } = extend || {};
             const { dark, ...csRest } = colorScheme || {};
             const { dark: ecsDark, ...ecsRest } = eColorScheme || {};
-            const vRest_var: any = isNotEmpty(vRest) ? this._toVariables({ [_name]: { ...vRest, ...evRest } }, options) : {};
-            const csRest_var: any = isNotEmpty(csRest) ? this._toVariables({ [_name]: { ...csRest, ...ecsRest } }, options) : {};
-            const csDark_var: any = isNotEmpty(dark) ? this._toVariables({ [_name]: { ...dark, ...ecsDark } }, options) : {};
+            const vRest_var: Partial<toVariableOutput> = isNotEmpty(vRest) ? this._toVariables({ [_name]: { ...vRest, ...evRest } }, options) : {};
+            const csRest_var: Partial<toVariableOutput> = isNotEmpty(csRest) ? this._toVariables({ [_name]: { ...csRest, ...ecsRest } }, options) : {};
+            const csDark_var: Partial<toVariableOutput> = isNotEmpty(dark) ? this._toVariables({ [_name]: { ...(dark as object), ...(ecsDark as object) } }, options) : {};
 
             const [vRest_css, vRest_tokens] = [vRest_var.declarations ?? '', vRest_var.tokens || []];
             const [csRest_css, csRest_tokens] = [csRest_var.declarations ?? '', csRest_var.tokens || []];
@@ -139,28 +207,35 @@ export default {
             style: p_style
         };
     },
-    getPresetC({ name = '', theme = {}, params, set, defaults }: any) {
+    getPresetC(input: unknown) {
+        const { name = '', theme = {}, params, set, defaults } = input as ThemeStyleInput;
         const { preset, options } = theme;
         const cPreset = preset?.components?.[name];
 
         return this.getPreset({ name, preset: cPreset, options, params, set, defaults });
     },
     // @deprecated - use getPresetC instead
-    getPresetD({ name = '', theme = {}, params, set, defaults }: any) {
+    getPresetD(input: unknown) {
+        const { name = '', theme = {}, params, set, defaults } = input as ThemeStyleInput;
         const dName = name.replace('-directive', '');
         const { preset, options } = theme;
         const dPreset = preset?.components?.[dName] || preset?.directives?.[dName];
 
         return this.getPreset({ name: dName, preset: dPreset, options, params, set, defaults });
     },
-    applyDarkColorScheme(options: any) {
+    applyDarkColorScheme(input: unknown) {
+        const options = input as ThemeOptions;
+
         return !(options.darkModeSelector === 'none' || options.darkModeSelector === false);
     },
-    getColorSchemeOption(options: any, defaults: any) {
+    getColorSchemeOption(input: unknown, defaultOptions: unknown) {
+        const options = input as ThemeOptions;
+        const defaults = defaultOptions as ThemeDefaults;
+
         return this.applyDarkColorScheme(options) ? this.regex.resolve(options.darkModeSelector === true ? defaults.options.darkModeSelector : (options.darkModeSelector ?? defaults.options.darkModeSelector)) : [];
     },
-    getLayerOrder(name: string, options: any = {}, params: any, defaults: any) {
-        const { cssLayer } = options;
+    getLayerOrder(name: string, options: unknown = {}, params: unknown, defaults: unknown) {
+        const { cssLayer } = options as { cssLayer?: LayerOptions };
 
         if (cssLayer) {
             const order = resolve(cssLayer.order || cssLayer.name || 'primeui', params);
@@ -170,16 +245,17 @@ export default {
 
         return '';
     },
-    getCommonStyleSheet({ name = '', theme = {}, params, props = {}, set, defaults }: any) {
+    getCommonStyleSheet(input: unknown) {
+        const { name = '', theme = {}, params, props = {}, set, defaults } = input as ThemeStyleInput;
         const common = this.getCommon({ name, theme, params, set, defaults });
         const _props = Object.entries(props)
-            .reduce((acc: any, [k, v]) => acc.push(`${k}="${v}"`) && acc, [])
+            .map(([k, v]) => `${k}="${v}"`)
             .join(' ');
 
         return Object.entries(common || {})
-            .reduce((acc: any, [key, value]) => {
+            .reduce<string[]>((acc, [key, value]) => {
                 if (isObject(value) && Object.hasOwn(value, 'css')) {
-                    const _css = minifyCSS((value as any).css);
+                    const _css = minifyCSS((value as { css?: string }).css);
                     const id = `${key}-variables`;
 
                     acc.push(`<style type="text/css" data-primevue-style-id="${id}" ${_props}>${_css}</style>`); // @todo data-primevue -> data-primeui check in primevue usestyle
@@ -189,17 +265,19 @@ export default {
             }, [])
             .join('');
     },
-    getStyleSheet({ name = '', theme = {}, params, props = {}, set, defaults }: any) {
+    getStyleSheet(input: unknown) {
+        const { name = '', theme = {}, params, props = {}, set, defaults } = input as ThemeStyleInput;
         const options = { name, theme, params, set, defaults };
         const preset_css = (name.includes('-directive') ? this.getPresetD(options) : this.getPresetC(options))?.css;
         const _props = Object.entries(props)
-            .reduce((acc: any, [k, v]) => acc.push(`${k}="${v}"`) && acc, [])
+            .map(([k, v]) => `${k}="${v}"`)
             .join(' ');
 
         return preset_css ? `<style type="text/css" data-primevue-style-id="${name}-variables" ${_props}>${minifyCSS(preset_css)}</style>` : ''; // @todo check
     },
-    createTokens(obj: any = {}, defaults: any, parentKey: string = '', parentPath: string = '', tokens: any = {}) {
-        const computedFn = function (this: any, colorScheme: string, tokenPathMap: any = {}, stack: string[] = []) {
+    createTokens(obj: unknown = {}, defaults: unknown, parentKey: string = '', parentPath: string = '', initialTokens: unknown = {}): any {
+        const tokens = initialTokens as TokenMap;
+        const computedFn = function (this: TokenPath, colorScheme: string, tokenPathMap: TokenPathMap = {}, stack: string[] = []): ComputedToken {
             if (stack.includes(this.path)) {
                 console.warn(`Circular reference detected at ${this.path}`);
 
@@ -215,11 +293,11 @@ export default {
             tokenPathMap['name'] = this.path;
             tokenPathMap['binding'] ||= {};
 
-            let computedValue: any = this.value;
+            let computedValue = this.value;
 
             if (typeof this.value === 'string' && EXPR_REGEX.test(this.value)) {
                 const val = this.value.trim();
-                const _val = val.replace(EXPR_REGEX, (v: any) => {
+                const _val = val.replace(EXPR_REGEX, (v) => {
                     const refPath = v.slice(1, -1);
                     const refToken = this.tokens[refPath];
 
@@ -234,7 +312,7 @@ export default {
                     if (Array.isArray(computed) && computed.length === 2) {
                         return `light-dark(${computed[0].value},${computed[1].value})`;
                     } else {
-                        return computed?.value ?? `__UNRESOLVED__`;
+                        return ((computed as ComputedToken)?.value ?? `__UNRESOLVED__`) as string;
                     }
                 });
 
@@ -255,9 +333,11 @@ export default {
             };
         };
 
-        const traverse = (obj: any, parentKey: string, parentPath: string) => {
-            Object.entries(obj).forEach(([key, value]) => {
-                const currentKey = matchRegex(key, defaults.variable.excludedKeyRegex) ? parentKey : parentKey ? `${parentKey}.${toTokenKey(key)}` : toTokenKey(key);
+        const traverse = (obj: object, parentKey: string, parentPath: string) => {
+            const entries: [string, unknown][] = Object.entries(obj);
+
+            entries.forEach(([key, value]) => {
+                const currentKey = matchRegex(key, (defaults as ThemeDefaults).variable.excludedKeyRegex) ? parentKey : parentKey ? `${parentKey}.${toTokenKey(key)}` : toTokenKey(key);
 
                 const currentPath = parentPath ? `${parentPath}.${key}` : key;
 
@@ -267,7 +347,7 @@ export default {
                     if (!tokens[currentKey]) {
                         tokens[currentKey] = {
                             paths: [],
-                            computed: (colorScheme: string, tokenPathMap: any = {}, stack: string[] = []) => {
+                            computed: (colorScheme, tokenPathMap = {}, stack = []) => {
                                 if (tokens[currentKey].paths.length === 1) {
                                     return tokens[currentKey].paths[0].computed(tokens[currentKey].paths[0].scheme, tokenPathMap['binding'], stack);
                                 } else if (colorScheme && colorScheme !== 'none') {
@@ -280,14 +360,14 @@ export default {
                                     }
                                 }
 
-                                return tokens[currentKey].paths.map((p: any) => p.computed(p.scheme, tokenPathMap[p.scheme], stack));
+                                return tokens[currentKey].paths.map((p) => p.computed(p.scheme, tokenPathMap[p.scheme], stack));
                             }
                         };
                     }
 
                     tokens[currentKey].paths.push({
                         path: currentPath,
-                        value,
+                        value: value as TokenValue,
                         scheme: currentPath.includes('colorScheme.light') ? 'light' : currentPath.includes('colorScheme.dark') ? 'dark' : 'none',
                         computed: computedFn,
                         tokens
@@ -296,24 +376,25 @@ export default {
             });
         };
 
-        traverse(obj, parentKey, parentPath);
+        traverse(obj as object, parentKey, parentPath);
 
         return tokens;
     },
-    getTokenValue(tokens: any, path: string, defaults: any) {
+    getTokenValue(input: unknown, path: string, defaults: unknown): any {
+        const tokens = input as TokenMap;
         const normalizePath = (str: string) => {
             const strArr = str.split('.');
 
-            return strArr.filter((s) => !matchRegex(s.toLowerCase(), defaults.variable.excludedKeyRegex)).join('.');
+            return strArr.filter((s) => !matchRegex(s.toLowerCase(), (defaults as ThemeDefaults).variable.excludedKeyRegex)).join('.');
         };
 
         const token = normalizePath(path);
         const colorScheme = path.includes('colorScheme.light') ? 'light' : path.includes('colorScheme.dark') ? 'dark' : undefined;
-        const computedValues = [tokens[token as any]?.computed(colorScheme)].flat().filter((computed) => computed);
+        const computedValues = [tokens[token]?.computed(colorScheme)].flat().filter((computed): computed is ComputedToken => !!computed);
 
         return computedValues.length === 1
             ? computedValues[0].value
-            : computedValues.reduce((acc = {}, computed) => {
+            : computedValues.reduce<Record<string, Omit<ComputedToken, 'colorScheme'>> | undefined>((acc = {}, computed) => {
                   const { colorScheme: cs, ...rest } = computed;
 
                   acc[cs] = rest;
@@ -321,12 +402,14 @@ export default {
                   return acc;
               }, undefined);
     },
-    getSelectorRule(selector1: any, selector2: any, type: string, css: string) {
-        return type === 'class' || type === 'attr' ? getRule(isNotEmpty(selector2) ? `${selector1}${selector2},${selector1} ${selector2}` : selector1, css) : getRule(selector1, getRule(selector2 ?? ':root,:host', css));
+    getSelectorRule(selector1: unknown, selector2: unknown, type: string, css: string) {
+        const selector = selector1 as string;
+
+        return type === 'class' || type === 'attr' ? getRule(isNotEmpty(selector2) ? `${selector}${selector2},${selector} ${selector2}` : selector, css) : getRule(selector, getRule((selector2 ?? ':root,:host') as string, css));
     },
-    transformCSS(name: string, css: string, mode?: string, type?: string, options: any = {}, set?: any, defaults?: any, selector?: string) {
+    transformCSS(name: string, css: string, mode?: string, type?: string, options: unknown = {}, set?: unknown, defaults?: unknown, selector?: string) {
         if (isNotEmpty(css)) {
-            const { cssLayer } = options;
+            const { cssLayer } = options as ThemeOptions;
 
             if (type !== 'style') {
                 const colorSchemeOption = this.getColorSchemeOption(options, defaults);
@@ -344,16 +427,16 @@ export default {
             }
 
             if (cssLayer) {
-                const layerOptions = {
+                const layerOptions: { name?: string; order: string } = {
                     name: 'primeui',
                     order: 'primeui'
                 };
 
-                isObject(cssLayer) && (layerOptions.name = resolve((cssLayer as any).name, { name, type }));
+                isObject(cssLayer) && (layerOptions.name = resolve(cssLayer.name, { name, type }));
 
                 if (isNotEmpty(layerOptions.name)) {
                     css = getRule(`@layer ${layerOptions.name}`, css);
-                    set?.layerNames(layerOptions.name);
+                    (set as ThemeSetters | undefined)?.layerNames(layerOptions.name!);
                 }
             }
 

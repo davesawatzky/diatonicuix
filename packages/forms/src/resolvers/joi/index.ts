@@ -1,24 +1,29 @@
 import { toValues } from '@diatonicuix/forms/utils';
 import { isNotEmpty } from '@diatonicuix/utils';
-import type { ResolverOptions, ResolverResult } from '..';
+import type { AnySchema, ValidationErrorItem, ValidationOptions } from 'joi';
+import type { ResolverInput, ResolverOptions, ResolverResult } from '..';
 
 export const joiResolver =
-    <T>(schema: any, schemaOptions?: any, resolverOptions?: ResolverOptions) =>
-    async ({ values, name }: any): Promise<ResolverResult<T>> => {
+    <T>(schema: unknown, schemaOptions?: unknown, resolverOptions?: ResolverOptions) =>
+    async (input: unknown): Promise<ResolverResult<T>> => {
+        const { values, name } = input as ResolverInput;
         const { sync = false, raw = false } = resolverOptions || {};
+        const validator = schema as Pick<AnySchema, 'validate' | 'validateAsync'>;
 
         try {
-            const result = await schema[sync ? 'validate' : 'validateAsync'](values, { abortEarly: false, ...schemaOptions });
+            const result: unknown = await validator[sync ? 'validate' : 'validateAsync'](values, { abortEarly: false, ...(schemaOptions as ValidationOptions) });
 
             return {
                 values: toValues(raw ? values : result, name),
                 errors: {}
             };
-        } catch (e: any) {
-            if (e?.details) {
+        } catch (e) {
+            const details: ValidationErrorItem[] | undefined = (e as { details?: ValidationErrorItem[] } | null)?.details;
+
+            if (details) {
                 return {
                     values: toValues(raw ? values : undefined, name),
-                    errors: e.details.reduce((acc: Record<string, any[]>, error: any) => {
+                    errors: details.reduce<Record<string, ValidationErrorItem[]>>((acc, error) => {
                         const pathKey = isNotEmpty(error.path) ? error.path.join('.') : name;
 
                         if (pathKey) {

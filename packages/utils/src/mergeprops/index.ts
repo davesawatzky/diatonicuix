@@ -1,23 +1,25 @@
 import { cn } from '../classnames';
 import { isFunction } from '../object';
 
-function _mergeProps({ skipUndefined = false }, ...props: any[]): object | undefined {
-    return props?.reduce((merged, ps = {}) => {
+function _mergeProps({ skipUndefined = false }, ...props: unknown[]): object | undefined {
+    return props.reduce<Record<string, unknown>>((merged, input = {}) => {
+        const ps = input as Record<string, unknown>;
+
         for (const key in ps) {
             const value = ps[key];
 
             if (skipUndefined && value === undefined) continue;
 
             if (key === 'style') {
-                merged['style'] = { ...merged['style'], ...ps['style'] };
+                merged['style'] = { ...(merged['style'] as object), ...(value as object) };
             } else if (key === 'class' || key === 'className') {
                 merged[key] = cn(merged[key], ps[key]);
             } else if (isFunction(value)) {
                 const fn = merged[key];
 
                 merged[key] = fn
-                    ? (...args: any[]) => {
-                          fn(...args);
+                    ? (...args: unknown[]) => {
+                          (fn as (...args: unknown[]) => unknown)(...args);
                           value(...args);
                       }
                     : value;
@@ -30,10 +32,10 @@ function _mergeProps({ skipUndefined = false }, ...props: any[]): object | undef
     }, {});
 }
 
-export function mergeProps(...props: any[]): object | undefined {
+export function mergeProps(...props: unknown[]): object | undefined {
     return _mergeProps({ skipUndefined: false }, ...props);
 }
 
-export function mergeDefaultProps(...props: any[]): object | undefined {
+export function mergeDefaultProps(...props: unknown[]): object | undefined {
     return _mergeProps({ skipUndefined: true }, ...props);
 }

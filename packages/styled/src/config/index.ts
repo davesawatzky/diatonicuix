@@ -1,6 +1,11 @@
 import ThemeService from '../service/index';
 import { ThemeUtils } from '../utils/index';
 
+interface ThemeState {
+    preset?: unknown;
+    options?: unknown;
+}
+
 export default {
     defaults: {
         variable: {
@@ -14,20 +19,20 @@ export default {
             cssLayer: false
         }
     },
-    _theme: undefined,
+    _theme: undefined as ThemeState | undefined,
     _layerNames: new Set(),
     _loadedStyleNames: new Set(),
     _loadingStyles: new Set(),
     _tokens: {},
-    update(newValues: any = {}) {
-        const { theme } = newValues;
+    update(newValues: unknown = {}) {
+        const { theme } = newValues as { theme?: ThemeState };
 
         if (theme) {
             this._theme = {
                 ...theme,
                 options: {
                     ...this.defaults.options,
-                    ...theme.options
+                    ...(theme.options as object)
                 }
             };
             this._tokens = ThemeUtils.createTokens(this.preset, this.defaults);
@@ -49,14 +54,14 @@ export default {
     getTheme() {
         return this.theme;
     },
-    setTheme(newValue: any) {
+    setTheme(newValue: unknown) {
         this.update({ theme: newValue });
         ThemeService.emit('theme:change', newValue);
     },
     getPreset() {
         return this.preset;
     },
-    setPreset(newValue: any) {
+    setPreset(newValue: unknown) {
         this._theme = { ...this.theme, preset: newValue };
         this._tokens = ThemeUtils.createTokens(newValue, this.defaults);
 
@@ -67,7 +72,7 @@ export default {
     getOptions() {
         return this.options;
     },
-    setOptions(newValue: any) {
+    setOptions(newValue: unknown) {
         this._theme = { ...this.theme, options: newValue };
 
         this.clearLoadedStyleNames();
@@ -77,7 +82,7 @@ export default {
     getLayerNames() {
         return [...this._layerNames];
     },
-    setLayerNames(layerName: any) {
+    setLayerNames(layerName: unknown) {
         this._layerNames.add(layerName);
     },
     getLoadedStyleNames() {
@@ -98,21 +103,21 @@ export default {
     getTokenValue(tokenPath: string) {
         return ThemeUtils.getTokenValue(this.tokens, tokenPath, this.defaults);
     },
-    getCommon(name = '', params: any) {
+    getCommon(name = '', params: unknown) {
         return ThemeUtils.getCommon({ name, theme: this.theme, params, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } });
     },
-    getComponent(name = '', params: any) {
+    getComponent(name = '', params: unknown) {
         const options = { name, theme: this.theme, params, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } };
 
         return ThemeUtils.getPresetC(options);
     },
     // @deprecated - use getComponent instead
-    getDirective(name = '', params: any) {
+    getDirective(name = '', params: unknown) {
         const options = { name, theme: this.theme, params, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } };
 
         return ThemeUtils.getPresetD(options);
     },
-    getCustomPreset(name = '', preset: any, selector: string, params: any) {
+    getCustomPreset(name = '', preset: unknown, selector: string, params: unknown) {
         const options = { name, preset, options: this.options, selector, params, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } };
 
         return ThemeUtils.getPreset(options);
@@ -123,10 +128,10 @@ export default {
     transformCSS(name = '', css: string, type: string = 'style', mode?: string) {
         return ThemeUtils.transformCSS(name, css, mode, type, this.options, { layerNames: this.setLayerNames.bind(this) }, this.defaults);
     },
-    getCommonStyleSheet(name = '', params: any, props = {}) {
+    getCommonStyleSheet(name = '', params: unknown, props = {}) {
         return ThemeUtils.getCommonStyleSheet({ name, theme: this.theme, params, props, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } });
     },
-    getStyleSheet(name: string, params: any, props = {}) {
+    getStyleSheet(name: string, params: unknown, props = {}) {
         return ThemeUtils.getStyleSheet({ name, theme: this.theme, params, props, defaults: this.defaults, set: { layerNames: this.setLayerNames.bind(this) } });
     },
     onStyleMounted(name: string) {
@@ -135,7 +140,7 @@ export default {
     onStyleUpdated(name: string) {
         this._loadingStyles.add(name);
     },
-    onStyleLoaded(event: any, { name }: { name: any }) {
+    onStyleLoaded(event: unknown, { name }: { name: unknown }) {
         if (this._loadingStyles.size) {
             this._loadingStyles.delete(name);
 

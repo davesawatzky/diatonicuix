@@ -1,4 +1,4 @@
-export default function findIndexInList<T = any>(value: T, list: T[]): number {
+export default function findIndexInList<T>(value: T, list: T[]): number {
     let index = -1;
 
     if (list) {

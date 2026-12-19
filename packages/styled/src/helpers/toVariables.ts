@@ -15,21 +15,22 @@ export interface toVariableOutput {
     css: string;
 }
 
-export default function (theme: any, options: toVariableOptions = {}): toVariableOutput {
+export default function (theme: unknown, options: toVariableOptions = {}): toVariableOutput {
     const VARIABLE = Theme.defaults.variable;
     const { prefix = VARIABLE.prefix, selector = VARIABLE.selector, excludedKeyRegex = VARIABLE.excludedKeyRegex } = options;
 
     const tokens: string[] = [];
     const variables: string[] = [];
 
-    const stack = [{ node: theme, path: prefix }];
+    const stack: { node: unknown; path: string }[] = [{ node: theme, path: prefix }];
 
     while (stack.length) {
-        const { node, path } = stack.pop()!;
+        const { node: value, path } = stack.pop()!;
+        const node = value as Record<string, unknown>;
 
         for (const key in node) {
             const raw = node[key];
-            const val = toValue(raw);
+            const val: unknown = toValue(raw);
 
             const skipNormalize = matchRegex(key, excludedKeyRegex);
             const variablePath = skipNormalize ? toNormalizeVariable(path) : toNormalizeVariable(path, toKebabCase(key));

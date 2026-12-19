@@ -9,7 +9,7 @@ export default function findLastIndex<T = any>(arr: T[], callback: (value: T, in
 
     if (isNotEmpty(arr)) {
         try {
-            index = (arr as any).findLastIndex(callback);
+            index = (arr as T[] & { findLastIndex: T[]['findIndex'] }).findLastIndex(callback);
         } catch {
             index = arr.lastIndexOf([...arr].reverse().find(callback) as T);
         }

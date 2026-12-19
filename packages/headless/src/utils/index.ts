@@ -2,11 +2,11 @@ import type { Logger, LoggerItem, LoggerItems } from './type';
 
 export function createReactiveInstance<T extends object>(obj: T): T {
     const proxy = new Proxy(obj, {
-        get(target, prop: string) {
-            const val = (target as any)[prop];
+        get(target, prop) {
+            const val = target[prop as keyof T];
 
             if (typeof val === 'function') {
-                return function (...args: any[]) {
+                return function (...args: unknown[]): unknown {
                     return val.apply(proxy, args);
                 };
             }
@@ -40,10 +40,11 @@ export function mergeAssign<T extends object>(target: T, ...sources: (Partial<T>
  * logger.info('This info message will always be logged');
  * logger.success('This success message will always be logged', { data: 'sample' });
  */
-export const logger: Logger & { [key: string]: any } = {
+const loggerImpl = {
     _printedMessages: new Set<string>(),
     _log(type: 'log' | 'warn' | 'error' | 'info' | 'success', ...items: LoggerItems) {
-        const list = Array.isArray(items[0]) && Array.isArray((items[0] as any)[0]) ? (items as LoggerItem[][]).flat() : Array.isArray(items[0]) ? (items as LoggerItem[]) : [items as LoggerItem];
+        const first = items[0];
+        const list = Array.isArray(first) && Array.isArray(first[0]) ? (items as LoggerItem[][]).flat() : Array.isArray(first) ? (items as LoggerItem[]) : [items as LoggerItem];
 
         list.forEach(([condOrMsg, msg, ...args]) => {
             const condition = typeof condOrMsg === 'boolean' ? condOrMsg : true;
@@ -52,7 +53,7 @@ export const logger: Logger & { [key: string]: any } = {
 
             if (!condition || this._printedMessages.has(key)) return;
 
-            logger._printedMessages.add(key);
+            loggerImpl._printedMessages.add(key);
 
             switch (type) {
                 case 'log':
@@ -74,24 +75,26 @@ export const logger: Logger & { [key: string]: any } = {
         });
     },
     log(...items: LoggerItems) {
-        logger._log('log', ...items);
+        loggerImpl._log('log', ...items);
     },
     warn(...items: LoggerItems) {
-        logger._log('warn', ...items);
+        loggerImpl._log('warn', ...items);
     },
     error(...items: LoggerItems) {
-        logger._log('error', ...items);
+        loggerImpl._log('error', ...items);
     },
     info(...items: LoggerItems) {
-        logger._log('info', ...items);
+        loggerImpl._log('info', ...items);
     },
     success(...items: LoggerItems) {
-        logger._log('success', ...items);
+        loggerImpl._log('success', ...items);
     },
     clearCache() {
-        logger._printedMessages.clear();
+        loggerImpl._printedMessages.clear();
     }
 };
+
+export const logger: Logger & { [key: string]: any } = loggerImpl;
 
 // @todo - move to @diatonicuix/utils
 

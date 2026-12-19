@@ -5,7 +5,7 @@ export type SetupOptions<TRefs, TProps, TState, TEmits, TExpose> = {
     defineProps: <U extends Partial<TProps>>(props: U & Record<Exclude<keyof U, keyof TProps>, unknown>) => TProps & U;
     defineState: <U extends Partial<TState>>(state: U & Record<Exclude<keyof U, keyof TState>, unknown>) => TState & U;
     defineExpose: <U extends Partial<TExpose>>(expose?: U & Record<Exclude<keyof U, keyof TExpose>, unknown>) => ComponentInstance<TRefs, TProps, TState, TExpose & U>;
-    defineEmits: <T extends string, U extends readonly T[]>(events: U) => <E extends U[number]>(event: E, ...args: any[]) => void;
+    defineEmits: <T extends string, U extends readonly T[]>(events: U) => <E extends U[number]>(event: E, ...args: unknown[]) => void;
     defineLogs: (logs?: { [K in keyof Omit<Logger, 'clearCache'>]?: LoggerItems }) => Logger;
 };
 

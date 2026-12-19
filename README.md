@@ -34,6 +34,21 @@ pnpm run format:check
 Both output ES2022. Tests run on Vitest, linting uses Oxlint, and
 `pnpm run format` applies Oxfmt to source files.
 
+The root `tsconfig.json` owns library source and declaration checking. Keep
+library configs at the workspace root so TypeScript does not resolve them
+through dependency symlinks in `node_modules`.
+
+New TypeScript code should use concrete types, generics, or `unknown` with
+narrowing rather than `any`. `pnpm run lint` caps total warnings at the current
+baseline. The remaining explicit `any` warnings are compatibility exceptions for
+dynamic public contracts: field and attribute lookups, array generic defaults,
+locale dictionaries, form resolver results, theme and token APIs, and headless
+component and logger types.
+
+Headless consumers can opt into stricter listbox types with
+`createListbox<Option, Value>(options)`. Calls without explicit type arguments
+retain the original types.
+
 Published packages support Node.js 18 and later, except `@diatonicuix/mcp`,
 which requires Node.js 20 or later. These are runtime requirements, not
 the Node.js 24 requirement for contributing to the workspace.

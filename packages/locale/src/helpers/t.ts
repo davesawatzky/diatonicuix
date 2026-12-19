@@ -18,8 +18,10 @@ export const $t = (key: string, ...args: unknown[]) => {
                 Object.entries(fallback).forEach(([key, value]) => {
                     msg = (msg as string).replaceAll(`{${key}}`, value);
                 });
+            } else if (typeof arg === 'function') {
+                msg = (msg as string).replaceAll(`{${i}}`, arg as (substring: string, offset: number, input: string) => string);
             } else {
-                msg = (msg as string).replaceAll(`{${i}}`, arg as any);
+                msg = (msg as string).replaceAll(`{${i}}`, arg as string);
             }
         });
     }

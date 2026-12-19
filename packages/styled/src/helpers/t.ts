@@ -1,32 +1,36 @@
 import { mergeKeys } from '@diatonicuix/utils/object';
 import Theme from '../config/index';
 
-export const $t = (theme: any = {}) => {
-    let { preset: _preset, options: _options } = theme;
+type Preset = Record<string, unknown> & { semantic?: { primary?: unknown; colorScheme?: { light?: object; dark?: object } } };
+
+export const $t = (theme: unknown = {}) => {
+    let { preset: _preset, options: _options } = theme as { preset?: Preset; options?: object };
 
     return {
-        preset(value: any) {
-            _preset = _preset ? mergeKeys(_preset, value) : value;
+        preset(value: unknown) {
+            const preset = value as Preset;
+
+            _preset = _preset ? mergeKeys(_preset, preset) : preset;
 
             return this;
         },
-        options(value: any) {
-            _options = _options ? { ..._options, ...value } : value;
+        options(value: unknown) {
+            _options = _options ? { ..._options, ...(value as object) } : (value as object);
 
             return this;
         },
         // features
-        primaryPalette(primary: any) {
-            const { semantic } = _preset || {};
+        primaryPalette(primary: unknown) {
+            const semantic = _preset?.semantic;
 
             _preset = { ..._preset, semantic: { ...semantic, primary } };
 
             return this;
         },
-        surfacePalette(surface: any) {
-            const { semantic } = _preset || {};
-            const lightSurface = surface && Object.hasOwn(surface, 'light') ? surface.light : surface;
-            const darkSurface = surface && Object.hasOwn(surface, 'dark') ? surface.dark : surface;
+        surfacePalette(surface: unknown) {
+            const semantic = _preset?.semantic;
+            const lightSurface = surface && Object.hasOwn(surface, 'light') ? (surface as { light: unknown }).light : surface;
+            const darkSurface = surface && Object.hasOwn(surface, 'dark') ? (surface as { dark: unknown }).dark : surface;
             const newColorScheme = {
                 colorScheme: {
                     light: { ...semantic?.colorScheme?.light, ...(!!lightSurface && { surface: lightSurface }) },
@@ -47,7 +51,7 @@ export const $t = (theme: any = {}) => {
         },
         update({ mergePresets = true, mergeOptions = true } = {}) {
             const newTheme = {
-                preset: mergePresets ? mergeKeys(Theme.getPreset(), _preset) : _preset,
+                preset: mergePresets ? mergeKeys(Theme.getPreset(), _preset!) : _preset,
                 options: mergeOptions ? { ...Theme.getOptions(), ..._options } : _options
             };
 
@@ -55,8 +59,8 @@ export const $t = (theme: any = {}) => {
 
             return newTheme;
         },
-        use(options: any) {
-            const newTheme = this.define(options);
+        use(options: unknown) {
+            const newTheme = this.define(options as Parameters<typeof this.define>[0]);
 
             Theme.setTheme(newTheme);
 

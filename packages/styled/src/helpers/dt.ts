@@ -20,10 +20,12 @@ export const dt = (...args: Parameters<typeof dtwt> extends [unknown, ...infer R
     return dtwt(Theme.getTheme(), ...args);
 };
 
-export const dtwt = (theme: any = {}, tokenPath: string, fallback?: string, type?: string) => {
+export const dtwt = (theme: unknown = {}, tokenPath: string, fallback?: string, type?: string) => {
     if (tokenPath) {
         const { variable: VARIABLE, options: OPTIONS } = Theme.defaults || {};
-        const { prefix, transform } = theme?.options || OPTIONS || {};
+        type TokenOptions = { prefix?: string; transform?: string };
+        const options: TokenOptions = (theme as { options?: TokenOptions } | undefined)?.options || OPTIONS || {};
+        const { prefix, transform } = options;
         const token = matchRegex(tokenPath, EXPR_REGEX) ? tokenPath : `{${tokenPath}}`;
         const isStrictTransform = type === 'value' || (isEmpty(type) && transform === 'strict'); // @todo - TRANSFORM: strict | lenient(default)
 

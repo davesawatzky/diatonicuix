@@ -39,7 +39,7 @@
         "build:package": "pnpm run build:prebuild && vp pack",
         "build:dev:package": "pnpm run build:prebuild && vp pack --watch",
         "build:prebuild": "node ./scripts/prebuild.mjs",
-        "type:check": "tsc --noEmit",
+        "type:check": "tsc --noEmit -p ../../tsconfig.styles.json",
         "dev:link": "npm link"
     },
     "dependencies": {
