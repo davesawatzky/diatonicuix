@@ -1,0 +1,39 @@
+{
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit",
+        "source.organizeImports": "explicit"
+    },
+    "editor.defaultFormatter": "prettier.prettier-vscode",
+    "javascript.referencesCodeLens.enabled": true,
+    "eslint.useFlatConfig": true,
+    "[javascript]": {
+        "editor.defaultFormatter": "prettier.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "prettier.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "prettier.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[json]": {
+        "editor.defaultFormatter": "prettier.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[css]": {
+        "editor.defaultFormatter": "sibiraj-s.vscode-scss-formatter",
+        "editor.formatOnSave": true
+    },
+    "[scss]": {
+        "editor.defaultFormatter": "sibiraj-s.vscode-scss-formatter",
+        "editor.formatOnSave": true
+    },
+    "vue.server.hybridMode": "typeScriptPluginOnly",
+    "search.exclude": {
+        "**/dist": true,
+        "**/node_modules": true,
+        "submodules/**": false
+    }
+}
