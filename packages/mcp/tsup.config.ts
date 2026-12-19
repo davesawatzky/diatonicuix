@@ -7,7 +7,7 @@ export default defineConfig({
     format: ['esm'],
     outDir: 'dist',
     dts: true,
-    external: [/^@primeuix\/(.*)$/, /^@modelcontextprotocol\/(.*)$/],
+    external: [/^@diatonicuix\/(.*)$/, /^@modelcontextprotocol\/(.*)$/],
     minify: isProduction,
     sourcemap: isProduction,
     splitting: false,

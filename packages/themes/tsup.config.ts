@@ -23,7 +23,7 @@ export default defineConfig([
         dts: {
             entry: ['src/index.ts']
         },
-        external: [/^@primeuix\/(.*)$/],
+        external: [/^@diatonicuix\/(.*)$/],
         minify: isProduction ? 'terser' : false,
         sourcemap: isProduction,
         splitting: false,
@@ -36,7 +36,7 @@ export default defineConfig([
     },
     ...themes.map<Options>((theme) => {
         const name = theme.charAt(0).toUpperCase() + theme.slice(1);
-        const globalName = `PrimeUIX.Themes.${name}`;
+        const globalName = `DiatonicUIX.Themes.${name}`;
 
         return {
             entry: {

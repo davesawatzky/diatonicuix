@@ -1,7 +1,7 @@
-import type { StyleOptions } from '@primeuix/styled';
-import type { TabsTokenSections } from '@primeuix/themes/types/tabs';
+import type { StyleOptions } from '@diatonicuix/styled';
+import type { TabsTokenSections } from '@diatonicuix/themes/types/tabs';
 
-export * from '@primeuix/themes/types/tabs';
+export * from '@diatonicuix/themes/types/tabs';
 
 declare const root: TabsTokenSections.Root;
 declare const tablist: TabsTokenSections.Tablist;

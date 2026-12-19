@@ -1,27 +1,23 @@
-# PrimeUIX
+# DiatonicUIX
 
-### The next chapter has begun.
+DiatonicUIX is a modular UI library toolkit for forms, themes, styles, motion, localization, and headless components.
 
-After years as an open source library, PrimeUIX enters its next chapter as part of **PrimeUI**,  a sustainable foundation for the libraries you rely on.
+## Packages
 
-This repository is now **archived**. It remains available, as a record of everything built here together.
+- `@diatonicuix/forms`
+- `@diatonicuix/headless`
+- `@diatonicuix/locale`
+- `@diatonicuix/mcp`
+- `@diatonicuix/motion`
+- `@diatonicuix/styled`
+- `@diatonicuix/styles`
+- `@diatonicuix/themes`
+- `@diatonicuix/utils`
 
-## What this means
+## Development
 
-**Existing MIT versions remain MIT, forever.**
-Every release published under the MIT license stays exactly as it is. Your existing projects are unaffected. Nothing is taken away.
-
-**Development continues at a new home.**
-Active development, new releases, and everything ahead now live under PrimeUI.
-
-➡️ **Read the announcement:** [primeui.dev/nextchapter](https://primeui.dev/nextchapter)
-
-➡️ **The journey continues at:** [primeuix.dev](https://primeuix.dev)
-
-## Thank you
-
-To everyone who used PrimeUIX, filed an issue, opened a pull request, answered a question, or simply built something with it,  thank you. This library reached hundreds of millions of downloads because of you.
-
-This archive stays here as a thank you and a milestone. The next chapter is just beginning, and we hope you'll be part of it.
-
-— The PrimeTek Team
+```sh
+pnpm install
+pnpm build
+pnpm test
+```

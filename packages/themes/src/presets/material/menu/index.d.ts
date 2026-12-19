@@ -1,6 +1,6 @@
-import type { MenuTokenSections } from '@primeuix/themes/types/menu';
+import type { MenuTokenSections } from '@diatonicuix/themes/types/menu';
 
-export * from '@primeuix/themes/types/menu';
+export * from '@diatonicuix/themes/types/menu';
 
 declare const root: MenuTokenSections.Root;
 declare const list: MenuTokenSections.List;

@@ -1,14 +1,14 @@
 {
-    "name": "@primeuix/monorepo",
+    "name": "@diatonicuix/monorepo",
     "version": "0.7.0",
-    "author": "PrimeTek Informatics",
+    "author": "DiatonicUIX",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/primefaces/primeuix.git"
+        "url": "git+https://github.com/davesawatzky/diatonicuix.git"
     },
     "license": "MIT",
     "bugs": {
-        "url": "https://github.com/primefaces/primeuix/issues"
+        "url": "https://github.com/davesawatzky/diatonicuix/issues"
     },
     "scripts": {
         "setup": "pnpm run clean && npx concurrently 'pnpm run ng:setup' 'pnpm run vue:setup' 'pnpm run react:setup' 'pnpm run init'",

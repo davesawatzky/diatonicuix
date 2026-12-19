@@ -1,6 +1,6 @@
-import type { ChipTokenSections } from '@primeuix/themes/types/chip';
+import type { ChipTokenSections } from '@diatonicuix/themes/types/chip';
 
-export * from '@primeuix/themes/types/chip';
+export * from '@diatonicuix/themes/types/chip';
 
 declare const root: ChipTokenSections.Root;
 declare const image: ChipTokenSections.Image;

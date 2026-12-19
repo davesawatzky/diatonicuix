@@ -1,1 +1,1 @@
-export * from '@primeuix/headless/listbox';
+export * from '@diatonicuix/headless/listbox';

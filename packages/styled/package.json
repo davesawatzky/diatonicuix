@@ -1,17 +1,17 @@
 {
-    "name": "@primeuix/styled",
+    "name": "@diatonicuix/styled",
     "version": "0.7.4",
-    "author": "PrimeTek Informatics",
-    "description": "Styled utilities for PrimeUI Libraries",
-    "keywords": ["styled", "css", "style utilities", "primeng", "primereact", "primevue", "primeuix"],
+    "author": "DiatonicUIX",
+    "description": "Styled utilities for DiatonicUI Libraries",
+    "keywords": ["styled", "css", "style utilities", "primeng", "primereact", "primevue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/primefaces/primeuix.git",
+        "url": "git+https://github.com/davesawatzky/diatonicuix.git",
         "directory": "packages/styled"
     },
     "bugs": {
-        "url": "https://github.com/primefaces/primeuix/issues"
+        "url": "https://github.com/davesawatzky/diatonicuix/issues"
     },
     "main": "./dist/index.mjs",
     "module": "./dist/index.mjs",
@@ -36,7 +36,7 @@
         "dev:link": "pnpm link --global && npm link"
     },
     "dependencies": {
-        "@primeuix/utils": "workspace:^"
+        "@diatonicuix/utils": "workspace:^"
     },
     "engines": {
         "node": ">=12.11.0"

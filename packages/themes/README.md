@@ -1,1 +1,1 @@
-# PrimeUIX Themes
+# DiatonicUIX Themes

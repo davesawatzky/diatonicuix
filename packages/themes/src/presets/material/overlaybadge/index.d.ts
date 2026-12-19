@@ -1,6 +1,6 @@
-import type { OverlayBadgeTokenSections } from '@primeuix/themes/types/overlaybadge';
+import type { OverlayBadgeTokenSections } from '@diatonicuix/themes/types/overlaybadge';
 
-export * from '@primeuix/themes/types/overlaybadge';
+export * from '@diatonicuix/themes/types/overlaybadge';
 
 declare const root: OverlayBadgeTokenSections.Root;
 declare const css: OverlayBadgeTokenSections.CSS;

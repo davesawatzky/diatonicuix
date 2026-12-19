@@ -1,5 +1,5 @@
 /**
- * @primeuix/mcp - Search and suggestion tool factories
+ * @diatonicuix/mcp - Search and suggestion tool factories
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';

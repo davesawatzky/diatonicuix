@@ -1,4 +1,4 @@
-import type { FloatLabelDesignTokens, FloatLabelTokenSections } from '@primeuix/themes/types/floatlabel';
+import type { FloatLabelDesignTokens, FloatLabelTokenSections } from '@diatonicuix/themes/types/floatlabel';
 
 export const root: FloatLabelTokenSections.Root = {
     color: '{form.field.float.label.color}',

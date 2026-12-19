@@ -1,1 +1,1 @@
-# PrimeUIX Motion
+# DiatonicUIX Motion

@@ -1,5 +1,5 @@
 /**
- * @primeuix/mcp - Tool exports
+ * @diatonicuix/mcp - Tool exports
  */
 
 export { registerComponentTools } from './component-tools.js';

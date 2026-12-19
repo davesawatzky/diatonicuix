@@ -1,17 +1,17 @@
 {
-    "name": "@primeuix/utils",
+    "name": "@diatonicuix/utils",
     "version": "0.6.4",
-    "author": "PrimeTek Informatics",
-    "description": "Utility functions and helpers for PrimeUI Libraries",
-    "keywords": ["utilities", "helpers", "primeng", "primereact", "primevue", "primeuix"],
+    "author": "DiatonicUIX",
+    "description": "Utility functions and helpers for DiatonicUI Libraries",
+    "keywords": ["utilities", "helpers", "primeng", "primereact", "primevue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/primefaces/primeuix.git",
+        "url": "git+https://github.com/davesawatzky/diatonicuix.git",
         "directory": "packages/utils"
     },
     "bugs": {
-        "url": "https://github.com/primefaces/primeuix/issues"
+        "url": "https://github.com/davesawatzky/diatonicuix/issues"
     },
     "main": "./dist/index.mjs",
     "module": "./dist/index.mjs",

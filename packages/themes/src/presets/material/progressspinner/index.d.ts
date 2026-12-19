@@ -1,6 +1,6 @@
-import type { ProgressSpinnerTokenSections } from '@primeuix/themes/types/progressspinner';
+import type { ProgressSpinnerTokenSections } from '@diatonicuix/themes/types/progressspinner';
 
-export * from '@primeuix/themes/types/progressspinner';
+export * from '@diatonicuix/themes/types/progressspinner';
 
 declare const colorScheme: ProgressSpinnerTokenSections.ColorScheme;
 declare const css: ProgressSpinnerTokenSections.CSS;

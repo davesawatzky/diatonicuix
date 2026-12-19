@@ -1,6 +1,6 @@
-import type { PaginatorTokenSections } from '@primeuix/themes/types/paginator';
+import type { PaginatorTokenSections } from '@diatonicuix/themes/types/paginator';
 
-export * from '@primeuix/themes/types/paginator';
+export * from '@diatonicuix/themes/types/paginator';
 
 declare const root: PaginatorTokenSections.Root;
 declare const navButton: PaginatorTokenSections.NavButton;

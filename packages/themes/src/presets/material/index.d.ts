@@ -1,5 +1,5 @@
-import type { MaterialBaseDesignTokens } from '@primeuix/themes/material/base';
-import type { Preset } from '@primeuix/themes/types';
+import type { MaterialBaseDesignTokens } from '@diatonicuix/themes/material/base';
+import type { Preset } from '@diatonicuix/themes/types';
 
 /**
  *

@@ -1,6 +1,6 @@
-import type { TabmenuTokenSections } from '@primeuix/themes/types/tabmenu';
+import type { TabmenuTokenSections } from '@diatonicuix/themes/types/tabmenu';
 
-export * from '@primeuix/themes/types/tabmenu';
+export * from '@diatonicuix/themes/types/tabmenu';
 
 declare const root: TabmenuTokenSections.Root;
 declare const tablist: TabmenuTokenSections.Tablist;

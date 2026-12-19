@@ -1,7 +1,7 @@
-import type { StyleOptions } from '@primeuix/styled';
-import type { FieldsetTokenSections } from '@primeuix/themes/types/fieldset';
+import type { StyleOptions } from '@diatonicuix/styled';
+import type { FieldsetTokenSections } from '@diatonicuix/themes/types/fieldset';
 
-export * from '@primeuix/themes/types/fieldset';
+export * from '@diatonicuix/themes/types/fieldset';
 
 declare const root: FieldsetTokenSections.Root;
 declare const legend: FieldsetTokenSections.Legend;

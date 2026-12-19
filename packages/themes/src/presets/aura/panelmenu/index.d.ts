@@ -1,6 +1,6 @@
-import type { PanelMenuTokenSections } from '@primeuix/themes/types/panelmenu';
+import type { PanelMenuTokenSections } from '@diatonicuix/themes/types/panelmenu';
 
-export * from '@primeuix/themes/types/panelmenu';
+export * from '@diatonicuix/themes/types/panelmenu';
 
 declare const root: PanelMenuTokenSections.Root;
 declare const panel: PanelMenuTokenSections.Panel;

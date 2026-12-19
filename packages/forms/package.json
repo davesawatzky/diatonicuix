@@ -1,17 +1,17 @@
 {
-    "name": "@primeuix/forms",
+    "name": "@diatonicuix/forms",
     "version": "0.1.0",
-    "author": "PrimeTek Informatics",
-    "description": "Forms utilities for PrimeUI Libraries",
-    "keywords": ["forms", "validation", "utilities", "primeng", "primereact", "primevue", "primeuix"],
+    "author": "DiatonicUIX",
+    "description": "Forms utilities for DiatonicUI Libraries",
+    "keywords": ["forms", "validation", "utilities", "primeng", "primereact", "primevue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/primefaces/primeuix.git",
+        "url": "git+https://github.com/davesawatzky/diatonicuix.git",
         "directory": "packages/forms"
     },
     "bugs": {
-        "url": "https://github.com/primefaces/primeuix/issues"
+        "url": "https://github.com/davesawatzky/diatonicuix/issues"
     },
     "exports": {
         "./*": {
@@ -33,7 +33,7 @@
         "dev:link": "pnpm link --global && npm link"
     },
     "dependencies": {
-        "@primeuix/utils": "workspace:^"
+        "@diatonicuix/utils": "workspace:^"
     },
     "devDependencies": {
         "yup": "^1.4.0",

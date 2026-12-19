@@ -1,6 +1,6 @@
-import type { ToastTokenSections } from '@primeuix/themes/types/toast';
+import type { ToastTokenSections } from '@diatonicuix/themes/types/toast';
 
-export * from '@primeuix/themes/types/toast';
+export * from '@diatonicuix/themes/types/toast';
 
 declare const root: ToastTokenSections.Root;
 declare const icon: ToastTokenSections.Icon;

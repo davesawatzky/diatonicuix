@@ -1,6 +1,6 @@
-import type { AutoCompleteTokenSections } from '@primeuix/themes/types/autocomplete';
+import type { AutoCompleteTokenSections } from '@diatonicuix/themes/types/autocomplete';
 
-export * from '@primeuix/themes/types/autocomplete';
+export * from '@diatonicuix/themes/types/autocomplete';
 
 declare const root: AutoCompleteTokenSections.Root;
 declare const overlay: AutoCompleteTokenSections.Overlay;

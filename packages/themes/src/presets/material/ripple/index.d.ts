@@ -1,6 +1,6 @@
-import type { RippleTokenSections } from '@primeuix/themes/types/ripple';
+import type { RippleTokenSections } from '@diatonicuix/themes/types/ripple';
 
-export * from '@primeuix/themes/types/ripple';
+export * from '@diatonicuix/themes/types/ripple';
 
 declare const colorScheme: RippleTokenSections.ColorScheme;
 declare const css: RippleTokenSections.CSS;

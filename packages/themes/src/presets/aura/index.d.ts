@@ -1,5 +1,5 @@
-import type { AuraBaseDesignTokens } from '@primeuix/themes/aura/base';
-import type { Preset } from '@primeuix/themes/types';
+import type { AuraBaseDesignTokens } from '@diatonicuix/themes/aura/base';
+import type { Preset } from '@diatonicuix/themes/types';
 
 /**
  *

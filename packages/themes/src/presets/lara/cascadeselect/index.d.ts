@@ -1,6 +1,6 @@
-import type { CascadeSelectTokenSections } from '@primeuix/themes/types/cascadeselect';
+import type { CascadeSelectTokenSections } from '@diatonicuix/themes/types/cascadeselect';
 
-export * from '@primeuix/themes/types/cascadeselect';
+export * from '@diatonicuix/themes/types/cascadeselect';
 
 declare const root: CascadeSelectTokenSections.Root;
 declare const dropdown: CascadeSelectTokenSections.Dropdown;

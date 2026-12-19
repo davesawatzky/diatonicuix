@@ -1,17 +1,17 @@
 {
-    "name": "@primeuix/mcp",
+    "name": "@diatonicuix/mcp",
     "version": "1.0.1",
-    "author": "PrimeTek Informatics",
-    "description": "Model Context Protocol (MCP) server for PrimeUI Libraries",
-    "keywords": ["mcp", "model-context-protocol", "claude", "ai", "llm", "primeng", "primereact", "primevue", "primeuix"],
+    "author": "DiatonicUIX",
+    "description": "Model Context Protocol (MCP) server for DiatonicUI Libraries",
+    "keywords": ["mcp", "model-context-protocol", "claude", "ai", "llm", "primeng", "primereact", "primevue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/primefaces/primeuix.git",
+        "url": "git+https://github.com/davesawatzky/diatonicuix.git",
         "directory": "packages/mcp"
     },
     "bugs": {
-        "url": "https://github.com/primefaces/primeuix/issues"
+        "url": "https://github.com/davesawatzky/diatonicuix/issues"
     },
     "type": "module",
     "main": "./dist/index.js",

@@ -1,11 +1,11 @@
 {
 	"publishedPackages": [
 		{
-			"name": "@primeuix/styles",
+			"name": "@diatonicuix/styles",
 			"version": "2.0.3"
 		},
 		{
-			"name": "@primeuix/themes",
+			"name": "@diatonicuix/themes",
 			"version": "2.0.3"
 		}
 	]

@@ -1,1 +1,1 @@
-# PrimeUIX Locale
+# DiatonicUIX Locale

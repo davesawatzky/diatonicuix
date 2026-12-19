@@ -1,1 +1,1 @@
-# PrimeUIX Utils
+# DiatonicUIX Utils

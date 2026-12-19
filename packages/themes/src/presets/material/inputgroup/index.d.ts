@@ -1,7 +1,7 @@
-import type { StyleOptions } from '@primeuix/styled';
-import type { InputGroupTokenSections } from '@primeuix/themes/types/inputgroup';
+import type { StyleOptions } from '@diatonicuix/styled';
+import type { InputGroupTokenSections } from '@diatonicuix/themes/types/inputgroup';
 
-export * from '@primeuix/themes/types/inputgroup';
+export * from '@diatonicuix/themes/types/inputgroup';
 
 declare const addon: InputGroupTokenSections.Addon;
 declare const css: InputGroupTokenSections.CSS;

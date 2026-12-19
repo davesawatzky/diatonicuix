@@ -1,4 +1,4 @@
-import type { StyleType } from '@primeuix/styled';
+import type { StyleType } from '@diatonicuix/styled';
 
 export declare const style: StyleType;
 

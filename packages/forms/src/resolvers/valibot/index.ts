@@ -1,5 +1,5 @@
-import { toValues } from '@primeuix/forms/utils';
-import { isNotEmpty } from '@primeuix/utils';
+import { toValues } from '@diatonicuix/forms/utils';
+import { isNotEmpty } from '@diatonicuix/utils';
 import { getDotPath, InferOutput, safeParse, safeParseAsync } from 'valibot';
 import type { ResolverOptions, ResolverResult } from '..';
 

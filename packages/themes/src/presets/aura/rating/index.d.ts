@@ -1,6 +1,6 @@
-import type { RatingTokenSections } from '@primeuix/themes/types/rating';
+import type { RatingTokenSections } from '@diatonicuix/themes/types/rating';
 
-export * from '@primeuix/themes/types/rating';
+export * from '@diatonicuix/themes/types/rating';
 
 declare const root: RatingTokenSections.Root;
 declare const icon: RatingTokenSections.Icon;

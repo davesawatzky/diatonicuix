@@ -1,6 +1,6 @@
-import type { DataViewTokenSections } from '@primeuix/themes/types/dataview';
+import type { DataViewTokenSections } from '@diatonicuix/themes/types/dataview';
 
-export * from '@primeuix/themes/types/dataview';
+export * from '@diatonicuix/themes/types/dataview';
 
 declare const root: DataViewTokenSections.Root;
 declare const header: DataViewTokenSections.Header;

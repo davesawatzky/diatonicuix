@@ -1,1 +1,1 @@
-# PrimeUIX Styles
+# DiatonicUIX Styles

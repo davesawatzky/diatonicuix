@@ -1,6 +1,6 @@
-import type { TooltipTokenSections } from '@primeuix/themes/types/tooltip';
+import type { TooltipTokenSections } from '@diatonicuix/themes/types/tooltip';
 
-export * from '@primeuix/themes/types/tooltip';
+export * from '@diatonicuix/themes/types/tooltip';
 
 declare const root: TooltipTokenSections.Root;
 declare const colorScheme: TooltipTokenSections.ColorScheme;

@@ -1,7 +1,7 @@
-import type { StyleOptions } from '@primeuix/styled';
-import type { MultiSelectTokenSections } from '@primeuix/themes/types/multiselect';
+import type { StyleOptions } from '@diatonicuix/styled';
+import type { MultiSelectTokenSections } from '@diatonicuix/themes/types/multiselect';
 
-export * from '@primeuix/themes/types/multiselect';
+export * from '@diatonicuix/themes/types/multiselect';
 
 declare const root: MultiSelectTokenSections.Root;
 declare const dropdown: MultiSelectTokenSections.Dropdown;
