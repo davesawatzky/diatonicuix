@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # This script starts the development servers for PrimeNG, PrimeVue, or PrimeReact
-# based on the argument provided. It also sets up a common build watcher using tsup.
+# based on the argument provided. It also starts the Vite+ package watchers.
 
 # Store background process IDs
 pids=()
@@ -33,7 +33,7 @@ cleanup() {
 # Catch SIGINT (Ctrl+C) and SIGTERM signals
 trap cleanup SIGINT SIGTERM
 
-# Start the common build watcher (tsup)
+# Start the common build watcher
 pnpm run build:dev &
 pids+=($!)
 

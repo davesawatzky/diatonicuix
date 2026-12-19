@@ -32,15 +32,15 @@
     "scripts": {
         "build": "cross-env NODE_ENV=production INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:package",
         "build:dev": "cross-env NODE_ENV=development INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:dev:package",
-        "build:package": "tsup",
-        "build:dev:package": "tsup --watch",
-        "dev:link": "pnpm link --global && npm link"
+        "build:package": "vp pack",
+        "build:dev:package": "vp pack --watch",
+        "dev:link": "npm link"
     },
     "dependencies": {
-        "@modelcontextprotocol/sdk": "^1.25.2",
-        "zod": "^3.25.76"
+        "@modelcontextprotocol/sdk": "^1.32.3",
+        "zod": "^4.6.7"
     },
     "engines": {
-        "node": ">=12.11.0"
+        "node": ">=20"
     }
 }

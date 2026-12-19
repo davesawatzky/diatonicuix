@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vite-plus/test';
 import { $l, $t } from './helpers';
 
 const locales = {

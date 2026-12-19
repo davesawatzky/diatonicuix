@@ -1,6 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'fs';
 import path from 'path';
-import * as prettier from 'prettier';
+import { fileURLToPath } from 'node:url';
 import * as TypeDoc from 'typedoc';
 import { resolvePath } from '../../../scripts/build-helper.mjs';
 
@@ -84,26 +85,25 @@ async function run() {
 
     const project = await app.convert();
 
-    if (project) {
-        const doc = {};
+    if (!project?.children) {
+        throw new Error('TypeDoc could not read the theme token declarations.');
+    }
 
-        project.children.forEach((module) => {
-            const { name, comment } = module;
+    const doc = {};
 
-            if (name !== 'index') {
-                const description = comment?.summary?.map((s) => s.text || '').join(' ');
+    project.children.forEach((module) => {
+        const { name, comment } = module;
 
-                doc[name] = {
-                    description
-                };
+        if (name !== 'index') {
+            const description = comment?.summary?.map((s) => s.text || '').join(' ');
 
-                findInInterfaces(doc, module, name);
-                findInNamespaces(doc, module, name);
-            }
-        });
+            doc[name] = { description };
+            findInInterfaces(doc, module, name);
+            findInNamespaces(doc, module, name);
+        }
+    });
 
-        if (!fs.existsSync(OUTPUT_PATH)) fs.mkdirSync(OUTPUT_PATH);
-        const metadata = `/***************** DiatonicUIX Tokens (Auto-Generated) *****************/
+    const metadata = `/***************** DiatonicUIX Tokens (Auto-Generated) *****************/
 export interface TokenMetaData {
     description: string;
     tokens: {
@@ -123,13 +123,14 @@ ${Object.keys(doc)
 export default ${JSON.stringify(doc, null, 4)} as Tokens;
 `;
 
-        prettier.resolveConfig(__dirname).then(async (config) => {
-            const formattedData = await prettier.format(metadata, { ...config, parser: 'typescript' });
+    const vp = fileURLToPath(new URL('./bin/vp', import.meta.resolve('vite-plus/package.json')));
+    const formattedData = execFileSync(process.execPath, [vp, 'fmt', '--stdin-filepath=tokens.ts'], {
+        input: metadata,
+        encoding: 'utf8',
+        maxBuffer: 8 * 1024 * 1024
+    });
 
-            fs.writeFileSync(OUTPUT_FILE, formattedData);
-        });
-    }
+    fs.writeFileSync(OUTPUT_FILE, formattedData);
 }
 
-// eslint-disable-next-line no-console
-run().catch(console.error);
+await run();

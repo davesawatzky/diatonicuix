@@ -1,10 +1,14 @@
 import { toValues } from '@diatonicuix/forms/utils';
 import { isNotEmpty } from '@diatonicuix/utils';
-import type { ParseParams, Schema } from 'zod';
 import type { ResolverOptions, ResolverResult } from '..';
 
+interface ZodSchema {
+    parse(input: unknown, options?: unknown): unknown;
+    parseAsync(input: unknown, options?: unknown): Promise<unknown>;
+}
+
 export const zodResolver =
-    <T extends Schema<any, any>>(schema: T, schemaOptions?: ParseParams, resolverOptions?: ResolverOptions) =>
+    <T extends ZodSchema>(schema: T, schemaOptions?: Parameters<T['parse']>[1], resolverOptions?: ResolverOptions) =>
     async ({ values, name }: any): Promise<ResolverResult<T>> => {
         const { sync = false, raw = false } = resolverOptions || {};
 

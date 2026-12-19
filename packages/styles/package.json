@@ -36,13 +36,16 @@
     "scripts": {
         "build": "cross-env NODE_ENV=production INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:package",
         "build:dev": "cross-env NODE_ENV=development INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:dev:package",
-        "build:package": "pnpm run build:prebuild && tsup",
-        "build:dev:package": "pnpm run build:prebuild && tsup --watch",
+        "build:package": "pnpm run build:prebuild && vp pack",
+        "build:dev:package": "pnpm run build:prebuild && vp pack --watch",
         "build:prebuild": "node ./scripts/prebuild.mjs",
         "type:check": "tsc --noEmit",
-        "dev:link": "pnpm link --global && npm link"
+        "dev:link": "npm link"
     },
     "dependencies": {
         "@diatonicuix/styled": "workspace:^"
+    },
+    "engines": {
+        "node": ">=18"
     }
 }

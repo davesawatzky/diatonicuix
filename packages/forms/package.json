@@ -28,21 +28,21 @@
     "scripts": {
         "build": "cross-env NODE_ENV=production INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:package",
         "build:dev": "cross-env NODE_ENV=development INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:dev:package",
-        "build:package": "tsup",
-        "build:dev:package": "tsup --watch",
-        "dev:link": "pnpm link --global && npm link"
+        "build:package": "vp pack",
+        "build:dev:package": "vp pack --watch",
+        "dev:link": "npm link"
     },
     "dependencies": {
         "@diatonicuix/utils": "workspace:^"
     },
     "devDependencies": {
-        "yup": "^1.4.0",
-        "zod": "^3.23.8",
-        "joi": "^17.13.3",
-        "valibot": "^0.42.1",
+        "yup": "^1.7.1",
+        "zod": "^4.6.7",
+        "joi": "^18.3.2",
+        "valibot": "^1.6.0",
         "superstruct": "^2.0.2"
     },
     "engines": {
-        "node": ">=12.11.0"
+        "node": ">=18"
     }
 }

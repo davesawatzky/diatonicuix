@@ -29,7 +29,7 @@
             "types": "./types/*/index.d.ts"
         },
         "./tokens": {
-            "types": "./tokens/index.d.ts",
+            "types": "./tokens/index.d.mts",
             "import": "./tokens/index.mjs",
             "default": "./tokens/index.mjs"
         },
@@ -47,14 +47,17 @@
     "scripts": {
         "build": "cross-env NODE_ENV=production INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:package",
         "build:dev": "cross-env NODE_ENV=development INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:dev:package",
-        "build:package": "pnpm run type:check && pnpm run build:tokens && tsup && pnpm run build:postbuild",
-        "build:dev:package": "pnpm run build:tokens && tsup --watch && pnpm run build:postbuild",
+        "build:package": "pnpm run type:check && pnpm run build:tokens && vp pack && pnpm run build:postbuild",
+        "build:dev:package": "pnpm run build:tokens && vp pack --watch",
         "build:postbuild": "node ./scripts/postbuild.mjs",
         "build:tokens": "node ./scripts/build-tokens.mjs",
         "type:check": "tsc --noEmit",
-        "dev:link": "pnpm link --global && npm link"
+        "dev:link": "npm link"
     },
     "dependencies": {
         "@diatonicuix/styled": "workspace:^"
+    },
+    "engines": {
+        "node": ">=18"
     }
 }

@@ -36,15 +36,14 @@
     "scripts": {
         "build": "cross-env NODE_ENV=production INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:package",
         "build:dev": "cross-env NODE_ENV=development INPUT_DIR=src/ OUTPUT_DIR=dist/ pnpm run build:dev:package",
-        "build:package": "pnpm run test && tsup",
-        "build:dev:package": "tsup --watch",
-        "test": "jest --config=../../jest.config.ts",
-        "dev:link": "pnpm link --global && npm link"
+        "build:package": "vp pack",
+        "build:dev:package": "vp pack --watch",
+        "dev:link": "npm link"
     },
     "dependencies": {
         "@diatonicuix/utils": "workspace:^"
     },
     "engines": {
-        "node": ">=12.11.0"
+        "node": ">=18"
     }
 }
