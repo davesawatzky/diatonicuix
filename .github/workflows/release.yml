@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Bump minor version and publish GitHub Release
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Bump minor version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+
+          NEXT_VERSION=$(node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const match = /^(\d+)\.(\d+)\.(\d+)/.exec(pkg.version);
+            if (!match) throw new Error('Invalid semver version: ' + pkg.version);
+            const next = Number(match[1]) + '.' + (Number(match[2]) + 1) + '.0';
+            pkg.version = next;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 4) + '\n', 'utf8');
+            console.log(next);
+          ")
+
+          TAG="v${NEXT_VERSION}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} already exists" >&2
+            exit 1
+          fi
+
+          echo "prev_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${NEXT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and pack release tarball
+        run: pnpm run pack:release
+
+      - name: Generate release notes
+        id: notes
+        shell: bash
+        env:
+          PREV_TAG: ${{ steps.version.outputs.prev_tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+          if [ -n "${PREV_TAG}" ]; then
+            CHANGES=$(git log "${PREV_TAG}..HEAD" --no-merges --invert-grep --grep='\[skip ci\]' --pretty=format:'- %s (%h)')
+          else
+            CHANGES=$(git log --no-merges --invert-grep --grep='\[skip ci\]' --pretty=format:'- %s (%h)')
+          fi
+
+          if [ -z "${CHANGES}" ]; then
+            CHANGES="- Automated minor release."
+          fi
+
+          cat > "${NOTES_FILE}" <<EOF
+          ## Summary of Changes
+
+          ${CHANGES}
+
+          ## Install with pnpm
+
+          \`\`\`sh
+          pnpm add https://github.com/${{ github.repository }}/releases/download/${TAG}/diatonicuix-${VERSION}.tgz
+          \`\`\`
+
+          Requires Node.js 20 or newer. No GitHub token or registry configuration is needed.
+          EOF
+
+          echo "notes_file=${NOTES_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Commit version bump and create tag
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add package.json
+          git commit -m "chore(release): ${TAG} [skip ci]"
+          git tag -a "${TAG}" -m "DiatonicUIX ${TAG}"
+          git push origin HEAD:main
+          git push origin "${TAG}"
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NOTES_FILE: ${{ steps.notes.outputs.notes_file }}
+        run: |
+          set -euo pipefail
+
+          TARBALL="dist/diatonicuix-${VERSION}.tgz"
+          test -f "${TARBALL}"
+
+          gh release create "${TAG}" "${TARBALL}" \
+            --title "DiatonicUIX ${TAG}" \
+            --notes-file "${NOTES_FILE}" \
+            --latest

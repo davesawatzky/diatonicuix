@@ -79,6 +79,6 @@ Published packages support Node.js 18 and later, except `@diatonicuix/mcp`,
 which requires Node.js 20 or later. These are runtime requirements, not
 the Node.js 24 requirement for contributing to the workspace.
 
-To package a new GitHub release, set the root package version and run
-`pnpm run pack:release`. Attach the resulting `dist/diatonicuix-<version>.tgz`
-to the matching `v<version>` tag's GitHub Release.
+Pushes to `main` automatically run [.github/workflows/release.yml](./.github/workflows/release.yml), which bumps the minor version in `package.json`, runs `pnpm run pack:release`, commits and tags the new `v<version>` release, and publishes `dist/diatonicuix-<version>.tgz` to GitHub Releases with a summary of changes in the release notes. The workflow uses the built-in `GITHUB_TOKEN` with `contents: write`; no custom secret is required.
+
+To package a release manually, set the root package version and run `pnpm run pack:release`, then attach `dist/diatonicuix-<version>.tgz` to the matching `v<version>` tag's GitHub Release.
