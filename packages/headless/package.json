@@ -3,7 +3,7 @@
     "version": "0.0.0-alpha.1",
     "author": "DiatonicUIX",
     "description": "Headless utilities for DiatonicUI Libraries",
-    "keywords": ["headless", "primeng", "primereact", "primevue"],
+    "keywords": ["headless", "diatonicng", "diatonicreact", "diatonicvue"],
     "license": "MIT",
     "repository": {
         "type": "git",

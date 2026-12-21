@@ -60,16 +60,16 @@ const loggerImpl = {
                     console.log(message, ...args);
                     break;
                 case 'warn':
-                    console.warn(`⚠️ [PRIME_WARN] ${message}`, ...args);
+                    console.warn(`⚠️ [DIATONIC_WARN] ${message}`, ...args);
                     break;
                 case 'error':
-                    console.error(`❌ [PRIME_ERROR] ${message}`, ...args);
+                    console.error(`❌ [DIATONIC_ERROR] ${message}`, ...args);
                     break;
                 case 'info':
-                    console.info(`ℹ️ [PRIME_INFO] ${message}`, ...args);
+                    console.info(`ℹ️ [DIATONIC_INFO] ${message}`, ...args);
                     break;
                 case 'success':
-                    console.log(`✅ [PRIME_SUCCESS] ${message}`, ...args);
+                    console.log(`✅ [DIATONIC_SUCCESS] ${message}`, ...args);
                     break;
             }
         });

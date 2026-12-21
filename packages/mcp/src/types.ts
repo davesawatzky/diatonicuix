@@ -1,5 +1,5 @@
 /**
- * @diatonicuix/mcp - Shared types for PrimeVue and PrimeNG MCP servers
+ * @diatonicuix/mcp - Shared types for DiatonicVue and DiatonicNG MCP servers
  */
 
 // API Types
@@ -47,10 +47,10 @@ export interface StyleInfo {
 
 export interface ComponentAPI {
     props: PropInfo[] | null;
-    slots?: SlotInfo[] | null; // PrimeVue uses slots
-    templates?: SlotInfo[] | null; // PrimeNG uses templates
+    slots?: SlotInfo[] | null; // Vue uses slots
+    templates?: SlotInfo[] | null; // Angular uses templates
     emits: EmitInfo[] | null;
-    methods?: MethodInfo[] | null; // PrimeNG has methods
+    methods?: MethodInfo[] | null; // Angular has methods
     pt: PassThroughInfo[] | null;
     styles: StyleInfo[] | null;
     tokens: TokenInfo[] | null;
@@ -87,12 +87,12 @@ export interface ComponentsData {
 }
 
 // MCP Server Configuration
-export interface PrimeMcpConfig {
-    /** Server name (e.g., '@primevue/mcp' or '@primeng/mcp') */
+export interface DiatonicMcpConfig {
+    /** Server name (e.g., 'diatonicvue-mcp') */
     name: string;
     /** Server version */
     version: string;
-    /** Base URL for documentation links (e.g., 'https://primevue.org') */
+    /** Base URL of the framework's documentation site */
     baseUrl: string;
     /** Framework name for display purposes */
     frameworkName: string;

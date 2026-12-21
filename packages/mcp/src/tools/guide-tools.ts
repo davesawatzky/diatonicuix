@@ -5,12 +5,12 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getGuideContent } from '../helpers.js';
-import type { ComponentsData, PrimeMcpConfig } from '../types.js';
+import type { ComponentsData, DiatonicMcpConfig } from '../types.js';
 
 /**
  * Register all guide-related tools on the MCP server
  */
-export function registerGuideTools(server: McpServer, data: ComponentsData, config: PrimeMcpConfig): void {
+export function registerGuideTools(server: McpServer, data: ComponentsData, config: DiatonicMcpConfig): void {
     // list_guides
     server.registerTool(
         'list_guides',
@@ -127,13 +127,13 @@ export function registerGuideTools(server: McpServer, data: ComponentsData, conf
     server.registerTool(
         'get_icons_guide',
         {
-            description: `Get guide for using icons in ${config.frameworkName} (PrimeIcons, custom icons, FontAwesome, Material)`,
+            description: `Get guide for using icons in ${config.frameworkName} (DiatonicIcons, custom icons, FontAwesome, Material)`,
             inputSchema: {
-                type: z.string().optional().describe("Icon type: 'primeicons' (default) or 'custom' (FontAwesome, Material, SVG)")
+                type: z.string().optional().describe("Icon type: 'diatonicicons' (default) or 'custom' (FontAwesome, Material, SVG)")
             }
         },
         async ({ type }) => {
-            const iconType = ((type as string) || 'primeicons').toLowerCase();
+            const iconType = ((type as string) || 'diatonicicons').toLowerCase();
             const guideName = iconType === 'custom' ? 'customicons' : 'icons';
 
             try {
@@ -210,9 +210,9 @@ For detailed accessibility docs, visit: ${config.baseUrl}/accessibility`
                 info += `## Unstyled Mode\n\nUse unstyled mode for complete control over styling.\n\n`;
 
                 if (config.slotKey === 'slots') {
-                    info += `\`\`\`javascript\napp.use(PrimeVue, { unstyled: true })\n\`\`\`\n`;
+                    info += `\`\`\`javascript\napp.use(DiatonicVue, { unstyled: true })\n\`\`\`\n`;
                 } else {
-                    info += `\`\`\`typescript\nprovidePrimeNG({ unstyled: true })\n\`\`\`\n`;
+                    info += `\`\`\`typescript\nprovideDiatonicNG({ unstyled: true })\n\`\`\`\n`;
                 }
             } else if (modeStr === 'passthrough') {
                 info += `## Pass Through (PT)\n\nPT allows fine-grained control over DOM elements.\n\n`;
@@ -226,9 +226,9 @@ For detailed accessibility docs, visit: ${config.baseUrl}/accessibility`
                 info += `## Styled Mode (Default)\n\nPre-skinned components with design tokens. Available presets: Aura, Lara, Nora, Material\n\n`;
 
                 if (config.slotKey === 'slots') {
-                    info += `\`\`\`javascript\nimport Aura from '@primevue/themes/aura'\napp.use(PrimeVue, { theme: { preset: Aura } })\n\`\`\`\n`;
+                    info += `\`\`\`javascript\nimport Aura from '@diatonicuix/themes/aura'\napp.use(DiatonicVue, { theme: { preset: Aura } })\n\`\`\`\n`;
                 } else {
-                    info += `\`\`\`typescript\nimport Aura from '@primeng/themes/aura';\nprovidePrimeNG({ theme: { preset: Aura } })\n\`\`\`\n`;
+                    info += `\`\`\`typescript\nimport Aura from '@diatonicuix/themes/aura';\nprovideDiatonicNG({ theme: { preset: Aura } })\n\`\`\`\n`;
                 }
             }
 
@@ -317,11 +317,11 @@ For detailed accessibility docs, visit: ${config.baseUrl}/accessibility`
                 let guide = `# ${config.frameworkName} Installation\n\n`;
 
                 if (env === 'nuxt') {
-                    guide += `## Nuxt 3\n\n\`\`\`bash\nnpm install primevue @primevue/themes\n\`\`\`\n\nAdd to nuxt.config.ts:\n\`\`\`typescript\nexport default defineNuxtConfig({ modules: ['@primevue/nuxt-module'] })\n\`\`\`\n`;
+                    guide += `## Nuxt 3\n\n\`\`\`bash\nnpm install diatonicvue @diatonicuix/themes @diatonicvue/nuxt-module\n\`\`\`\n\nAdd to nuxt.config.ts:\n\`\`\`typescript\nexport default defineNuxtConfig({ modules: ['@diatonicvue/nuxt-module'] })\n\`\`\`\n`;
                 } else if (env === 'cdn') {
-                    guide += `## CDN\n\n\`\`\`html\n<script src="https://unpkg.com/primevue/core/core.min.js"></script>\n\`\`\`\n`;
+                    guide += `## CDN\n\nSee the installation documentation for the CDN setup for your version.\n`;
                 } else {
-                    guide += `## Vite\n\n\`\`\`bash\nnpm install primevue @primevue/themes\n\`\`\`\n\nSetup in main.ts:\n\`\`\`typescript\nimport { createApp } from 'vue'\nimport PrimeVue from 'primevue/config'\nimport Aura from '@primevue/themes/aura'\n\nconst app = createApp(App)\napp.use(PrimeVue, { theme: { preset: Aura } })\n\`\`\`\n`;
+                    guide += `## Vite\n\n\`\`\`bash\nnpm install diatonicvue @diatonicuix/themes\n\`\`\`\n\nSetup in main.ts:\n\`\`\`typescript\nimport { createApp } from 'vue'\nimport DiatonicVue from 'diatonicvue/config'\nimport Aura from '@diatonicuix/themes/aura'\n\nconst app = createApp(App)\napp.use(DiatonicVue, { theme: { preset: Aura } })\n\`\`\`\n`;
                 }
 
                 guide += `\nFor detailed instructions: ${config.baseUrl}/installation`;
@@ -345,17 +345,17 @@ For detailed accessibility docs, visit: ${config.baseUrl}/accessibility`
 
 ## NPM
 \`\`\`bash
-npm install primeng @primeng/themes
+npm install diatonicng @diatonicuix/themes
 \`\`\`
 
 ## Yarn
 \`\`\`bash
-yarn add primeng @primeng/themes
+yarn add diatonicng @diatonicuix/themes
 \`\`\`
 
 ## PNPM
 \`\`\`bash
-pnpm add primeng @primeng/themes
+pnpm add diatonicng @diatonicuix/themes
 \`\`\`
 
 ## Setup (Angular)
@@ -364,13 +364,13 @@ pnpm add primeng @primeng/themes
 \`\`\`typescript
 import { ApplicationConfig } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { providePrimeNG } from 'primeng/config';
-import Aura from '@primeng/themes/aura';
+import { provideDiatonicNG } from 'diatonicng/config';
+import Aura from '@diatonicuix/themes/aura';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideAnimationsAsync(),
-    providePrimeNG({
+    provideDiatonicNG({
       theme: {
         preset: Aura
       }
@@ -382,7 +382,7 @@ export const appConfig: ApplicationConfig = {
 ### Using a Component
 \`\`\`typescript
 import { Component } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from 'diatonicng/button';
 
 @Component({
   selector: 'app-root',

@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "author": "DiatonicUIX",
     "description": "Forms utilities for DiatonicUI Libraries",
-    "keywords": ["forms", "validation", "utilities", "primeng", "primereact", "primevue", "diatonicuix"],
+    "keywords": ["forms", "validation", "utilities", "diatonicng", "diatonicreact", "diatonicvue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",

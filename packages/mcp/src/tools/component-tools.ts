@@ -1,16 +1,16 @@
 /**
- * @primemcp/core - Component-related tool factories
+ * @diatonicuix/mcp - Component-related tool factories
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { extractCategory, findComponent, getSlotsOrTemplates, getSlotsOrTemplatesCount } from '../helpers.js';
-import type { ComponentsData, PrimeMcpConfig } from '../types.js';
+import type { ComponentsData, DiatonicMcpConfig } from '../types.js';
 
 /**
  * Register all component-related tools on the MCP server
  */
-export function registerComponentTools(server: McpServer, data: ComponentsData, config: PrimeMcpConfig): void {
+export function registerComponentTools(server: McpServer, data: ComponentsData, config: DiatonicMcpConfig): void {
     const slotLabel = config.slotKey === 'slots' ? 'slots' : 'templates';
 
     // list_components
@@ -164,7 +164,7 @@ export function registerComponentTools(server: McpServer, data: ComponentsData, 
         }
     );
 
-    // get_component_methods (primarily for Angular/PrimeNG)
+    // get_component_methods (primarily for Angular)
     server.registerTool(
         'get_component_methods',
         {
@@ -561,10 +561,10 @@ export function registerComponentTools(server: McpServer, data: ComponentsData, 
 
                 if (config.slotKey === 'slots') {
                     // Vue style
-                    importCode = `import ${pascalName} from 'primevue/${comp.name.toLowerCase()}';`;
+                    importCode = `import ${pascalName} from 'diatonicvue/${comp.name.toLowerCase()}';`;
                 } else {
                     // Angular style
-                    importCode = `import { ${pascalName}Module } from 'primeng/${comp.name.toLowerCase()}';`;
+                    importCode = `import { ${pascalName}Module } from 'diatonicng/${comp.name.toLowerCase()}';`;
                 }
             }
 
@@ -750,7 +750,7 @@ export function registerComponentTools(server: McpServer, data: ComponentsData, 
                 template += `\n/>`;
 
                 fullComponent = `<script setup>
-import ${comp.name} from 'primevue/${comp.name.toLowerCase()}';
+import ${comp.name} from 'diatonicvue/${comp.name.toLowerCase()}';
 ${commonProps.map((p) => `const ${p.name} = ref(${p.default || 'null'});`).join('\n')}
 ${
     include_events && emits.length > 0
@@ -789,7 +789,7 @@ ${
                 const className = comp.name.charAt(0).toUpperCase() + comp.name.slice(1);
 
                 fullComponent = `import { Component } from '@angular/core';
-import { ${className}Module } from 'primeng/${comp.name.toLowerCase()}';
+import { ${className}Module } from 'diatonicng/${comp.name.toLowerCase()}';
 
 @Component({
   selector: 'app-example',

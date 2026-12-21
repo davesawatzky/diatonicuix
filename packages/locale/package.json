@@ -3,7 +3,7 @@
     "version": "0.0.2",
     "author": "DiatonicUIX",
     "description": "Locale utilities for DiatonicUI Libraries",
-    "keywords": ["locale", "internationalization", "i18n", "translation", "localization", "utilities", "primeng", "primereact", "primevue", "diatonicuix"],
+    "keywords": ["locale", "internationalization", "i18n", "translation", "localization", "utilities", "diatonicng", "diatonicreact", "diatonicvue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",

@@ -3,7 +3,7 @@
     "version": "0.6.4",
     "author": "DiatonicUIX",
     "description": "Utility functions and helpers for DiatonicUI Libraries",
-    "keywords": ["utilities", "helpers", "primeng", "primereact", "primevue", "diatonicuix"],
+    "keywords": ["utilities", "helpers", "diatonicng", "diatonicreact", "diatonicvue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",

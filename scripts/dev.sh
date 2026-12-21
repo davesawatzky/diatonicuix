@@ -1,7 +1,25 @@
 #!/bin/bash
 
-# This script starts the development servers for PrimeNG, PrimeVue, or PrimeReact
+# This script starts the development servers for DiatonicNG, DiatonicVue, or DiatonicReact
 # based on the argument provided. It also starts the Vite+ package watchers.
+
+case "$1" in
+    ng) dev_script=dev; port=4200 ;;
+    vue) dev_script=hot:dev; port=3000 ;;
+    react) dev_script=dev2; port=3001 ;;
+    *)
+        echo "Usage: $0 {ng|vue|react}" >&2
+        exit 1
+        ;;
+esac
+
+root_dir=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+frontend_dir="$root_dir/submodules/diatonic$1"
+
+if [[ ! -f "$frontend_dir/package.json" ]]; then
+    echo "Missing framework checkout at $frontend_dir" >&2
+    exit 1
+fi
 
 # Store background process IDs
 pids=()
@@ -34,39 +52,15 @@ cleanup() {
 trap cleanup SIGINT SIGTERM
 
 # Start the common build watcher
-pnpm run build:dev &
+pnpm --dir "$root_dir" run build:dev &
 pids+=($!)
 
 sleep 2
 
-# Start the appropriate frontend dev server based on argument
-case $1 in
-    ng)
-        cd submodules/primeng
-        pnpm run dev &
-        pids+=($!)
-        sleep 2
-        open_url "http://localhost:4200"
-        ;;
-    vue)
-        cd submodules/primevue
-        pnpm run hot:dev &
-        pids+=($!)
-        sleep 2
-        open_url "http://localhost:3000"
-        ;;
-    react)
-        cd submodules/primereact
-        pnpm run dev2 &
-        pids+=($!)
-        sleep 2
-        open_url "http://localhost:3001"
-        ;;
-    *)
-        echo "Usage: $0 {ng|vue|react}"
-        cleanup
-        ;;
-esac
+pnpm --dir "$frontend_dir" run "$dev_script" &
+pids+=($!)
+sleep 2
+open_url "http://localhost:$port"
 
 # Wait for all background processes to exit
 wait

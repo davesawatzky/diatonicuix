@@ -3,7 +3,7 @@
     "version": "0.0.11",
     "author": "DiatonicUIX",
     "description": "Motion utilities for DiatonicUI Libraries",
-    "keywords": ["motion", "animation", "transition", "composition utilities", "primeng", "primereact", "primevue", "diatonicuix"],
+    "keywords": ["motion", "animation", "transition", "composition utilities", "diatonicng", "diatonicreact", "diatonicvue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",

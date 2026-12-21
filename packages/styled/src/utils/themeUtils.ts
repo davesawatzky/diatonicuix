@@ -3,6 +3,8 @@ import { dt, toVariables } from '../helpers/index';
 import type { toVariableOutput } from '../helpers/toVariables';
 import { CALC_REGEX, EXPR_REGEX, getRule, toTokenKey, VAR_REGEX } from './sharedUtils';
 
+const DEFAULT_CSS_LAYER = 'diatonicui';
+
 interface LayerOptions {
     name?: string | ((context: { name: string; type?: string }) => string);
     order?: unknown;
@@ -238,7 +240,7 @@ export default {
         const { cssLayer } = options as { cssLayer?: LayerOptions };
 
         if (cssLayer) {
-            const order = resolve(cssLayer.order || cssLayer.name || 'primeui', params);
+            const order = resolve(cssLayer.order || cssLayer.name || DEFAULT_CSS_LAYER, params);
 
             return `@layer ${order}`;
         }
@@ -258,7 +260,7 @@ export default {
                     const _css = minifyCSS((value as { css?: string }).css);
                     const id = `${key}-variables`;
 
-                    acc.push(`<style type="text/css" data-primevue-style-id="${id}" ${_props}>${_css}</style>`); // @todo data-primevue -> data-primeui check in primevue usestyle
+                    acc.push(`<style type="text/css" data-diatonicvue-style-id="${id}" ${_props}>${_css}</style>`);
                 }
 
                 return acc;
@@ -273,7 +275,7 @@ export default {
             .map(([k, v]) => `${k}="${v}"`)
             .join(' ');
 
-        return preset_css ? `<style type="text/css" data-primevue-style-id="${name}-variables" ${_props}>${minifyCSS(preset_css)}</style>` : ''; // @todo check
+        return preset_css ? `<style type="text/css" data-diatonicvue-style-id="${name}-variables" ${_props}>${minifyCSS(preset_css)}</style>` : ''; // @todo check
     },
     createTokens(obj: unknown = {}, defaults: unknown, parentKey: string = '', parentPath: string = '', initialTokens: unknown = {}): any {
         const tokens = initialTokens as TokenMap;
@@ -427,16 +429,11 @@ export default {
             }
 
             if (cssLayer) {
-                const layerOptions: { name?: string; order: string } = {
-                    name: 'primeui',
-                    order: 'primeui'
-                };
+                const layerName = isObject(cssLayer) ? resolve(cssLayer.name, { name, type }) : DEFAULT_CSS_LAYER;
 
-                isObject(cssLayer) && (layerOptions.name = resolve(cssLayer.name, { name, type }));
-
-                if (isNotEmpty(layerOptions.name)) {
-                    css = getRule(`@layer ${layerOptions.name}`, css);
-                    (set as ThemeSetters | undefined)?.layerNames(layerOptions.name!);
+                if (layerName) {
+                    css = getRule(`@layer ${layerName}`, css);
+                    (set as ThemeSetters | undefined)?.layerNames(layerName);
                 }
             }
 

@@ -34,6 +34,11 @@ pnpm run format:check
 Both output ES2022. Tests run on Vitest, linting uses Oxlint, and
 `pnpm run format` applies Oxfmt to source files.
 
+The optional `ng:setup`, `vue:setup`, and `react:setup` scripts expect local
+framework checkouts in `submodules/diatonicng`, `submodules/diatonicvue`, and
+`submodules/diatonicreact`, respectively. The corresponding `*:dev` scripts
+use those same checkouts. Library builds and the playground do not need them.
+
 The root `tsconfig.json` owns library source and declaration checking. Keep
 library configs at the workspace root so TypeScript does not resolve them
 through dependency symlinks in `node_modules`.

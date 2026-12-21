@@ -3,7 +3,7 @@
     "version": "1.0.1",
     "author": "DiatonicUIX",
     "description": "Model Context Protocol (MCP) server for DiatonicUI Libraries",
-    "keywords": ["mcp", "model-context-protocol", "claude", "ai", "llm", "primeng", "primereact", "primevue", "diatonicuix"],
+    "keywords": ["mcp", "model-context-protocol", "claude", "ai", "llm", "diatonicng", "diatonicreact", "diatonicvue", "diatonicuix"],
     "license": "MIT",
     "repository": {
         "type": "git",

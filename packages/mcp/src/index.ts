@@ -1,25 +1,27 @@
 /**
- * @@diatonicuix/mcp - Shared core for PrimeVue and PrimeNG MCP servers
+ * @diatonicuix/mcp - Shared core for DiatonicVue and DiatonicNG MCP servers
  *
- * This package provides a factory function to create MCP servers for Prime UI libraries.
+ * This package provides a factory function to create MCP servers for DiatonicUIX libraries.
  * It handles all the common functionality: component tools, guide tools, search tools, etc.
  * Framework-specific customizations are passed via the config object.
  *
  * @example
  * ```typescript
- * import { createPrimeMcpServer } from '@primemcp/core';
+ * import { createDiatonicMcpServer } from '@diatonicuix/mcp';
  *
- * const server = await createPrimeMcpServer({
- *   name: '@primevue/mcp',
+ * const server = await createDiatonicMcpServer({
+ *   name: 'diatonicvue-mcp',
  *   version: '1.0.0',
- *   baseUrl: 'https://primevue.org',
- *   frameworkName: 'PrimeVue',
+ *   baseUrl: 'https://example.com',
+ *   frameworkName: 'DiatonicVue',
  *   slotKey: 'slots',
  *   codeLanguage: 'javascript',
  *   compatibility: 'Vue 3.x',
- *   loadComponentsData: async () => {
- *     // Load your components.json data
- *   },
+ *   loadComponentsData: async () => ({
+ *     version: '1.0.0',
+ *     generatedAt: new Date().toISOString(),
+ *     components: [],
+ *   }),
  * });
  * ```
  */
@@ -28,10 +30,10 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
 import { registerComponentTools, registerExampleTools, registerGuideTools, registerSearchTools } from './tools/index.js';
-import type { ComponentsData, CustomToolDefinition, PrimeMcpConfig, ToolResult } from './types.js';
+import type { ComponentsData, CustomToolDefinition, DiatonicMcpConfig, ToolResult } from './types.js';
 
 // Re-export types
-export type { Component, ComponentAPI, ComponentsData, CustomToolDefinition, EmitInfo, KeywordMapping, MethodInfo, Page, PassThroughInfo, PrimeMcpConfig, PropInfo, Section, SlotInfo, StyleInfo, TokenInfo, ToolResult } from './types.js';
+export type { Component, ComponentAPI, ComponentsData, CustomToolDefinition, DiatonicMcpConfig, EmitInfo, KeywordMapping, MethodInfo, Page, PassThroughInfo, PropInfo, Section, SlotInfo, StyleInfo, TokenInfo, ToolResult } from './types.js';
 
 // Re-export helpers
 export { DATA_COMPONENT_NAMES, DEFAULT_KEYWORD_MAPPING, extractCategory, findComponent, findGuide, FORM_COMPONENT_NAMES, getGuideContent, getSlotsOrTemplates, getSlotsOrTemplatesCount, OVERLAY_COMPONENT_NAMES } from './helpers.js';
@@ -40,12 +42,12 @@ export { DATA_COMPONENT_NAMES, DEFAULT_KEYWORD_MAPPING, extractCategory, findCom
 export { registerComponentTools, registerExampleTools, registerGuideTools, registerSearchTools } from './tools/index.js';
 
 /**
- * Create and configure an MCP server for a Prime UI library
+ * Create and configure an MCP server for a DiatonicUIX library
  *
  * @param config - Server configuration
  * @returns Configured McpServer instance (not yet connected)
  */
-export async function createPrimeMcpServer(config: PrimeMcpConfig): Promise<McpServer> {
+export async function createDiatonicMcpServer(config: DiatonicMcpConfig): Promise<McpServer> {
     // Load component data
     const data = await config.loadComponentsData();
 
@@ -104,13 +106,13 @@ function registerCustomTools(server: McpServer, data: ComponentsData, customTool
  * Run the MCP server with stdio transport
  *
  * This is a convenience function that creates and runs the server.
- * For more control, use createPrimeMcpServer directly.
+ * For more control, use createDiatonicMcpServer directly.
  *
  * @param config - Server configuration
  */
-export async function runPrimeMcpServer(config: PrimeMcpConfig): Promise<void> {
+export async function runDiatonicMcpServer(config: DiatonicMcpConfig): Promise<void> {
     try {
-        const server = await createPrimeMcpServer(config);
+        const server = await createDiatonicMcpServer(config);
         const transport = new StdioServerTransport();
 
         await server.connect(transport);

@@ -1,8 +1,8 @@
 /**
- * @diatonicuix/mcp - Shared helper functions for PrimeVue and PrimeNG MCP servers
+ * @diatonicuix/mcp - Shared helper functions for DiatonicVue and DiatonicNG MCP servers
  */
 
-import type { Component, ComponentsData, Page, PrimeMcpConfig } from './types.js';
+import type { Component, ComponentsData, DiatonicMcpConfig, Page } from './types.js';
 
 /**
  * Find a component by name (case-insensitive)
@@ -162,7 +162,7 @@ export function findGuide(data: ComponentsData, name: string): Page {
 /**
  * Get formatted guide content, optionally for a specific section
  */
-export function getGuideContent(data: ComponentsData, config: PrimeMcpConfig, guideName: string, sectionId?: string): string {
+export function getGuideContent(data: ComponentsData, config: DiatonicMcpConfig, guideName: string, sectionId?: string): string {
     const guide = findGuide(data, guideName);
 
     if (sectionId) {

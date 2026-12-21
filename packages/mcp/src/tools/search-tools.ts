@@ -5,12 +5,12 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { DATA_COMPONENT_NAMES, DEFAULT_KEYWORD_MAPPING, FORM_COMPONENT_NAMES, OVERLAY_COMPONENT_NAMES } from '../helpers.js';
-import type { ComponentsData, PrimeMcpConfig } from '../types.js';
+import type { ComponentsData, DiatonicMcpConfig } from '../types.js';
 
 /**
  * Register all search and suggestion tools on the MCP server
  */
-export function registerSearchTools(server: McpServer, data: ComponentsData, config: PrimeMcpConfig): void {
+export function registerSearchTools(server: McpServer, data: ComponentsData, config: DiatonicMcpConfig): void {
     // find_components_with_feature
     server.registerTool(
         'find_components_with_feature',

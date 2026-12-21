@@ -5,12 +5,12 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { findComponent } from '../helpers.js';
-import type { ComponentsData, PrimeMcpConfig } from '../types.js';
+import type { ComponentsData, DiatonicMcpConfig } from '../types.js';
 
 /**
  * Register all example-related tools on the MCP server
  */
-export function registerExampleTools(server: McpServer, data: ComponentsData, config: PrimeMcpConfig): void {
+export function registerExampleTools(server: McpServer, data: ComponentsData, config: DiatonicMcpConfig): void {
     // list_examples
     server.registerTool(
         'list_examples',
