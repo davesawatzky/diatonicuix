@@ -33,9 +33,7 @@
         "dev:link": "npm link"
     },
     "dependencies": {
-        "@diatonicuix/utils": "workspace:^"
-    },
-    "devDependencies": {
+        "@diatonicuix/utils": "workspace:^",
         "yup": "^1.7.1",
         "zod": "^4.6.7",
         "joi": "^18.3.2",

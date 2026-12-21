@@ -264,7 +264,6 @@ importers:
       '@diatonicuix/utils':
         specifier: workspace:^
         version: link:../utils
-    devDependencies:
       joi:
         specifier: ^18.3.2
         version: 18.3.2

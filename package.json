@@ -1,6 +1,6 @@
 {
     "name": "@diatonicuix/monorepo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "DiatonicUIX",
     "repository": {
         "type": "git",
@@ -19,6 +19,7 @@
         "release:alpha": "pnpm run build && pnpm -r publish --filter './packages/*' --no-git-checks --report-summary --tag alpha",
         "release:beta": "pnpm run build && pnpm -r publish --filter './packages/*' --no-git-checks --report-summary --tag beta",
         "release:rc": "pnpm run build && pnpm -r publish --filter './packages/*' --no-git-checks --report-summary --tag rc",
+        "pack:release": "pnpm run build && node scripts/pack-release.mjs",
         "build": "pnpm run build:check && pnpm run build:packages",
         "build:dev": "pnpm run build:dev:packages",
         "build:check": "pnpm run format:check && pnpm run security:check",

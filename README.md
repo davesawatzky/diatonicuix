@@ -2,6 +2,27 @@
 
 DiatonicUIX is a modular UI library toolkit for forms, themes, styles, motion, localization, and headless components.
 
+## Install from GitHub Releases
+
+The combined package requires Node.js 20 or newer. Install a versioned tarball
+from [GitHub Releases](https://github.com/davesawatzky/diatonicuix/releases) with pnpm:
+
+```sh
+pnpm add https://github.com/davesawatzky/diatonicuix/releases/download/v1.0.1/diatonicuix-1.0.1.tgz
+```
+
+No GitHub token or registry configuration is needed. Import the library you
+want by subpath:
+
+```ts
+import { createListbox } from 'diatonicuix/headless';
+import Aura from 'diatonicuix/themes/aura';
+```
+
+The tarball includes the nine workspace libraries below. For example, form
+resolvers are available at `diatonicuix/forms/resolvers/zod` and the MCP server
+at `diatonicuix/mcp`. These replace the `@diatonicuix/` prefix in workspace imports.
+
 ## Packages
 
 - `@diatonicuix/forms`
@@ -57,3 +78,7 @@ retain the original types.
 Published packages support Node.js 18 and later, except `@diatonicuix/mcp`,
 which requires Node.js 20 or later. These are runtime requirements, not
 the Node.js 24 requirement for contributing to the workspace.
+
+To package a new GitHub release, set the root package version and run
+`pnpm run pack:release`. Attach the resulting `dist/diatonicuix-<version>.tgz`
+to the matching `v<version>` tag's GitHub Release.
